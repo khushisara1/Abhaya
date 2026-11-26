@@ -64,8 +64,8 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 8 — Administrative & Institutional Dashboards (**Completed**)
-- **Next Phase:** Phase 9 — Integration & Testing (`T9.1`–`T9.4` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phase 9 — Integration & Testing (**Completed**)
+- **Next Phase:** Phase 10 — Deployment & Launch Preparation (`T10.1`–`T10.3` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status
 

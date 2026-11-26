@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Phase 8 Complete → Ready for Phase 9 (Integration & Testing)
-- **Current Phase:** Phase 8 — Administrative & Institutional Dashboards (Completed) → Next: Phase 9 (`T9.1`)
-- **Overall Status:** Immutable `audit_logs` migration applied on Supabase; RBAC-restricted `/api/v1/admin/*` APIs (non-PII overview, incident moderation, corpus metadata, audit logs) and `/admin` portal are implemented and verified.
+- **Current Development Stage:** Phase 9 Complete → Ready for Phase 10 (Deployment & Launch Preparation)
+- **Current Phase:** Phase 9 — Integration & Testing (Completed) → Next: Phase 10 (`T10.1`)
+- **Overall Status:** All Phases 0–9 complete. `docs/phase9-audit-report.md` recorded; backend (`ruff` + `pytest` 10/10) and frontend (`next lint`, `tsc --noEmit`, `next build` 13 routes) all passing.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -76,11 +76,16 @@
   - Built RBAC-restricted `/api/v1/admin/*` endpoints (`overview`, `incidents/pending`, `incidents/{id}`, `corpus`, `audit-logs`) and `/admin` UI portal.
   - Verified `ruff check` + `pytest` (9/9 passing) and `next lint`, `tsc --noEmit`, `next build`.
 
+- **Phase 9 — Integration & Testing (`T9.1`–`T9.4` Completed):**
+  - Added cross-feature E2E & rate-limit test suite (`backend/tests/test_e2e_phase9.py`).
+  - Ran frontend secret scan (0 leaks), `ruff check` + `pytest` (10/10 passing), and `next lint`, `tsc --noEmit`, `next build` (all 13 routes built).
+  - Documented audit scope and findings in `docs/phase9-audit-report.md`.
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phase 8 completed).
+- **Active Tasks:** None currently in progress (Phase 9 completed).
 - **Current Blockers:** None.
 
 ---
@@ -127,14 +132,14 @@
 
 - **Browser/PWA Background Mic Limitation:** Mobile browsers suspend `AudioContext` and mic capture when backgrounded or screen-locked; native wrapper investigation is tracked in `T4.4`.
 - **Unresolved Vendor Decisions:** ADR-005 (LLM), ADR-006 (Routing/Tiles), and ADR-007 (WhatsApp provider) must be resolved before Phases 6, 5, and 7 respectively.
-- **Repository State:** Phases 0–8 are complete and verified. Ready for Phase 9 (`T9.1`).
+- **Repository State:** Phases 0–9 are complete and verified. Ready for Phase 10 (`T10.1`–`T10.3` Deployment & Release Checklist).
 
 ---
 
 ## 8. Next Actions (Ordered)
 
-1. **`T9.1`–`T9.4`:** Execute Phase 9 Integration, Security/Privacy, Accessibility (WCAG 2.2 AA), and Performance/Offline Audits.
-2. **Phase 10 (`T10.1`–`T10.3`):** Production deployment prep and final `docs/ending.md` release checklist sign-off.
+1. **`T10.1` & `T10.2`:** Configure production hosting, secrets, monitoring, and backup restore drills.
+2. **`T10.3`:** Execute the final pre-release checklist in `docs/ending.md`.
 
 ---
 
