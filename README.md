@@ -64,7 +64,7 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 1 — Environment & Infrastructure Setup (`T1.1`, `T1.3`, `T1.4`, `T1.5` completed; `T1.2` awaiting Docker Desktop start for live PostGIS verification)
+- **Stage:** Phase 1 — Environment & Infrastructure Setup (**Completed**)
 - **Next Phase:** Phase 2 — Authentication & User Management (`T2.1`–`T2.4` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status

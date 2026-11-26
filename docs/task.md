@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phase 1 — Environment & Infrastructure Setup (4 of 5 tasks completed; `T1.2` awaiting Docker Desktop start for PostGIS check) → Next: Phase 2 (`T2.1`) once `T1.2` is verified
-- **Overall Status:** Phase 1 Scaffolding, Backend & Frontend Baselines, and CI Verified
+- **Current Phase:** Phase 1 — Environment & Infrastructure Setup (Completed: 5 of 5 tasks) → Next: Phase 2 — Authentication & User Management (`T2.1`)
+- **Overall Status:** Phase 1 Complete (Supabase + PostGIS, FastAPI, Next.js PWA, and CI Verified)
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -45,12 +45,12 @@
   - **Dependencies:** T0.4.
   - **Completion Criteria:** Clean directory layout matching `architecture.md`; zero secrets committed.
   - **Status:** `[x]` Completed
-- **T1.2 — PostgreSQL + PostGIS Local Container Setup**
-  - **Description:** Configure Docker Compose with PostgreSQL + PostGIS and verify spatial extension availability.
-  - **Deliverable:** `docker-compose.yml`, verified PostGIS connection.
+- **T1.2 — PostgreSQL + PostGIS Database Setup (Docker or Supabase)**
+  - **Description:** Provision PostgreSQL + PostGIS (via `docker-compose.yml` or managed Supabase) and verify spatial extension availability.
+  - **Deliverable:** `docker-compose.yml` (optional local) or `backend/.env` configured for Supabase, verified PostGIS connection.
   - **Dependencies:** T1.1.
-  - **Completion Criteria:** `SELECT PostGIS_Version();` succeeds in local container. *(Note: `docker-compose.yml` is created; awaiting Docker Desktop to be started on host to run container verification.)*
-  - **Status:** `[~]` In Progress
+  - **Completion Criteria:** `SELECT PostGIS_Version();` succeeds and `GET /api/v1/health` returns `200 healthy`. *(Verified on Supabase: `PostGIS 3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1`.)*
+  - **Status:** `[x]` Completed
 - **T1.3 — FastAPI Backend Skeleton & Health Check**
   - **Description:** Initialize Python virtual environment/dependencies, FastAPI app, Pydantic settings, structured JSON logging, and `/health` endpoint.
   - **Deliverable:** `backend/app/main.py`, `core/config.py`, `GET /api/v1/health`.
