@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.admin import router as admin_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.chatbot import router as chatbot_router
 from app.api.v1.guardians import router as guardians_router
@@ -47,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_router, prefix=settings.api_v1_prefix)
     app.include_router(chatbot_router, prefix=settings.api_v1_prefix)
     app.include_router(webhooks_router, prefix=settings.api_v1_prefix)
+    app.include_router(admin_router, prefix=settings.api_v1_prefix)
     return app
 
 

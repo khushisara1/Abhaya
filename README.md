@@ -64,8 +64,8 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 7 — WhatsApp Integration (**Completed**)
-- **Next Phase:** Phase 8 — Administrative & Institutional Dashboards (`T8.1`–`T8.3` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phase 8 — Administrative & Institutional Dashboards (**Completed**)
+- **Next Phase:** Phase 9 — Integration & Testing (`T9.1`–`T9.4` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status
 

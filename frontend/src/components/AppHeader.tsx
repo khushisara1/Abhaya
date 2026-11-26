@@ -63,6 +63,14 @@ export function AppHeader() {
           >
             Guardians
           </Link>
+          {(user?.role === "admin" || user?.role === "authority") && (
+            <Link
+              href="/admin"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-walnut-brown)] hover:bg-[var(--color-sage-tint)]"
+            >
+              Admin
+            </Link>
+          )}
 
           {isLoading ? (
             <span className="abhaya-skeleton h-9 w-24" aria-label="Checking session" />

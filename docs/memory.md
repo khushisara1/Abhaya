@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Phase 7 Complete (Core MVP Features Complete) → Ready for Phase 8 (Administrative & Institutional Dashboards)
-- **Current Phase:** Phase 7 — WhatsApp Integration (Completed) → Next: Phase 8 (`T8.1`)
-- **Overall Status:** Meta WhatsApp Cloud API (`ADR-007`), `X-Hub-Signature-256` verified webhooks (`/api/v1/webhooks/whatsapp`), outbound guardian alerts, and inbound `SOS`/`CHECK_IN`/`LEGAL_QUERY` workflows are implemented and verified.
+- **Current Development Stage:** Phase 8 Complete → Ready for Phase 9 (Integration & Testing)
+- **Current Phase:** Phase 8 — Administrative & Institutional Dashboards (Completed) → Next: Phase 9 (`T9.1`)
+- **Overall Status:** Immutable `audit_logs` migration applied on Supabase; RBAC-restricted `/api/v1/admin/*` APIs (non-PII overview, incident moderation, corpus metadata, audit logs) and `/admin` portal are implemented and verified.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -71,11 +71,16 @@
   - Implemented `whatsapp_client.py` (HMAC-SHA256 `X-Hub-Signature-256` verification + Graph API sender), `webhooks.py` (`GET`/`POST /api/v1/webhooks/whatsapp`), `WhatsAppService` (`SOS`, `CHECK_IN`, multilingual `LEGAL_QUERY`), and outbound guardian WhatsApp alert hook in `NotificationService`.
   - Verified `ruff check` + `pytest` (8/8 passing).
 
+- **Phase 8 — Administrative & Institutional Dashboards (`T8.1`–`T8.3` Completed):**
+  - Added immutable `AuditLog` model, Alembic migration (`20261127_0004_create_audit_logs.py`) applied on Supabase, and append-only `AuditRepository`.
+  - Built RBAC-restricted `/api/v1/admin/*` endpoints (`overview`, `incidents/pending`, `incidents/{id}`, `corpus`, `audit-logs`) and `/admin` UI portal.
+  - Verified `ruff check` + `pytest` (9/9 passing) and `next lint`, `tsc --noEmit`, `next build`.
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phase 7 completed).
+- **Active Tasks:** None currently in progress (Phase 8 completed).
 - **Current Blockers:** None.
 
 ---
@@ -122,15 +127,14 @@
 
 - **Browser/PWA Background Mic Limitation:** Mobile browsers suspend `AudioContext` and mic capture when backgrounded or screen-locked; native wrapper investigation is tracked in `T4.4`.
 - **Unresolved Vendor Decisions:** ADR-005 (LLM), ADR-006 (Routing/Tiles), and ADR-007 (WhatsApp provider) must be resolved before Phases 6, 5, and 7 respectively.
-- **Repository State:** Phases 0–7 (all 5 core MVP features) are complete and verified. Ready for Phase 8 (`T8.1`).
+- **Repository State:** Phases 0–8 are complete and verified. Ready for Phase 9 (`T9.1`).
 
 ---
 
 ## 8. Next Actions (Ordered)
 
-1. **`T8.1`:** Implement immutable `AUDIT_LOGS` model, migration, and audit logging service.
-2. **`T8.2` & `T8.3`:** Build incident moderation APIs, RBAC-scoped admin portal, and audit-log viewer.
-3. **Phases 9–10:** E2E/security/accessibility testing and release checklist (`docs/ending.md`).
+1. **`T9.1`–`T9.4`:** Execute Phase 9 Integration, Security/Privacy, Accessibility (WCAG 2.2 AA), and Performance/Offline Audits.
+2. **Phase 10 (`T10.1`–`T10.3`):** Production deployment prep and final `docs/ending.md` release checklist sign-off.
 
 ---
 

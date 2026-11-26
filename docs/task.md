@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phase 7 — WhatsApp Integration (Completed: 3 of 3 tasks) → Next: Phase 8 — Administrative & Institutional Dashboards (`T8.1`)
-- **Overall Status:** Phases 0–7 Complete (All 5 Core MVP Features + Auth/Guardians Verified)
+- **Current Phase:** Phase 8 — Administrative & Institutional Dashboards (Completed: 3 of 3 tasks) → Next: Phase 9 — Integration & Testing (`T9.1`)
+- **Overall Status:** Phases 0–8 Complete (All Core & Admin Features Built and Verified)
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -240,19 +240,19 @@
   - **Deliverable:** Audit log middleware/service + tests.
   - **Dependencies:** T2.3.
   - **Completion Criteria:** Sensitive admin actions always generate tamper-evident audit records.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T8.2 — Incident Moderation & Legal Corpus Management APIs**
   - **Description:** Build admin endpoints to verify/reject `INCIDENT_REPORTS` and update legal RAG corpus metadata without exposing private user data.
   - **Deliverable:** `/api/v1/admin/*` endpoints + RBAC boundary tests.
   - **Dependencies:** T8.1, T5.2, T6.2.
   - **Completion Criteria:** Admins cannot query private SOS locations or raw audio.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T8.3 — Admin & Institutional Dashboard UI**
   - **Description:** Build role-restricted moderation, anonymized hotspot analytics, and audit-log viewer UI.
   - **Deliverable:** Frontend admin portal.
   - **Dependencies:** T8.2, T1.4.
   - **Completion Criteria:** Role-gated access verified; skeleton loaders and WCAG 2.2 AA compliance met.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 
