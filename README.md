@@ -64,8 +64,8 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phases 5 & 6 — Geospatial Intelligence & Legal RAG Chatbot (**Completed**)
-- **Next Phase:** Phase 7 — WhatsApp Integration (`T7.1`–`T7.3` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phase 7 — WhatsApp Integration (**Completed**)
+- **Next Phase:** Phase 8 — Administrative & Institutional Dashboards (`T8.1`–`T8.3` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status
 

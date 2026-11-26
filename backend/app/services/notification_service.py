@@ -3,6 +3,8 @@ import logging
 import uuid
 from dataclasses import dataclass
 
+from app.integrations.whatsapp_client import send_whatsapp_text
+
 logger = logging.getLogger(__name__)
 
 
@@ -90,8 +92,6 @@ class NotificationService:
         target: GuardianAlertTarget,
         trigger_type: str,
     ) -> None:
-        # In-app guardian dashboard is the primary Phase 3 channel;
-        # external WhatsApp/SMS providers integrate in Phase 7.
         logger.info(
             "SOS alert dispatched: sos_id=%s user=%s trigger=%s guardian_id=%s",
             sos_id,
@@ -99,6 +99,15 @@ class NotificationService:
             trigger_type,
             target.guardian_user_id,
         )
+        if target.guardian_phone:
+            await send_whatsapp_text(
+                target.guardian_phone,
+                (
+                    f"ABHAYA EMERGENCY ALERT: {protected_user_name} triggered a "
+                    f"{trigger_type} SOS (ID: {sos_id}). Open your ABHAYA Guardian Dashboard "
+                    "to view live status."
+                ),
+            )
 
 
 notification_service = NotificationService()

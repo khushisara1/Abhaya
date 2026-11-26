@@ -9,6 +9,7 @@ from app.api.v1.incidents import router as incidents_router
 from app.api.v1.routes import router as routes_router
 from app.api.v1.sos import router as sos_router
 from app.api.v1.users import router as users_router
+from app.api.v1.webhooks import router as webhooks_router
 from app.api.v1.ws_sos import router as ws_sos_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     app.include_router(incidents_router, prefix=settings.api_v1_prefix)
     app.include_router(routes_router, prefix=settings.api_v1_prefix)
     app.include_router(chatbot_router, prefix=settings.api_v1_prefix)
+    app.include_router(webhooks_router, prefix=settings.api_v1_prefix)
     return app
 
 

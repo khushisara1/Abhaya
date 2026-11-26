@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phases 5 & 6 Complete (8 of 8 tasks) → Next: Phase 7 — WhatsApp Integration (`T7.1`)
-- **Overall Status:** Phases 0–6 Complete (Auth, Guardians, Live SOS, On-Device Acoustic AI, Geospatial Safe-Route Map, and Legal RAG Chatbot Verified)
+- **Current Phase:** Phase 7 — WhatsApp Integration (Completed: 3 of 3 tasks) → Next: Phase 8 — Administrative & Institutional Dashboards (`T8.1`)
+- **Overall Status:** Phases 0–7 Complete (All 5 Core MVP Features + Auth/Guardians Verified)
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -217,20 +217,20 @@
   - **Description:** Decide between direct Meta WhatsApp Cloud API and authorized BSP (e.g., Twilio) based on verification, cost, and template workflows.
   - **Deliverable:** Accepted ADR-007 in `architecture.md`.
   - **Dependencies:** T1.3.
-  - **Completion Criteria:** Provider selected and sandbox credentials configured.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Provider selected and sandbox credentials configured. *(Official Meta WhatsApp Cloud API accepted as `ADR-007`.)*
+  - **Status:** `[x]` Completed
 - **T7.2 — Verified Webhook Handler & Outbound Alerts**
   - **Description:** Implement `/api/v1/webhooks/whatsapp` with cryptographic signature verification and outbound SOS/check-in template messaging.
   - **Deliverable:** WhatsApp integration module + signature security tests.
   - **Dependencies:** T7.1, T3.3.
   - **Completion Criteria:** Unsigned/tampered webhook requests rejected with `401/403`.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T7.3 — Inbound Check-In, SOS & Multilingual Bot Workflows**
   - **Description:** Connect inbound WhatsApp intents (`CHECK_IN`, `SOS`, `LEGAL_QUERY`) to SOS and RAG services.
   - **Deliverable:** Intent router + end-to-end webhook tests.
   - **Dependencies:** T7.2, T6.3.
   - **Completion Criteria:** Linked users can check in, trigger SOS, and receive grounded guidance via WhatsApp.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 

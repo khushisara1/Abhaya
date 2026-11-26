@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Phases 5 & 6 Complete → Ready for Phase 7 (WhatsApp Integration)
-- **Current Phase:** Phases 5 & 6 Completed → Next: Phase 7 (`T7.1`)
-- **Overall Status:** `incident_reports` (PostGIS) migration applied on Supabase; anonymized hotspots, OSRM safe-route scoring, Leaflet map (`/safe-map`), ChromaDB verified legal corpus, Gemini/extractive RAG (`/api/v1/chatbot/query`), and `/chatbot` UI are implemented and verified.
+- **Current Development Stage:** Phase 7 Complete (Core MVP Features Complete) → Ready for Phase 8 (Administrative & Institutional Dashboards)
+- **Current Phase:** Phase 7 — WhatsApp Integration (Completed) → Next: Phase 8 (`T8.1`)
+- **Overall Status:** Meta WhatsApp Cloud API (`ADR-007`), `X-Hub-Signature-256` verified webhooks (`/api/v1/webhooks/whatsapp`), outbound guardian alerts, and inbound `SOS`/`CHECK_IN`/`LEGAL_QUERY` workflows are implemented and verified.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -66,11 +66,16 @@
   - Curated `verified_legal_corpus.json` (BNS/BNSS/POSH/PWDVA/official helplines), built `VerifiedLegalStore` (ChromaDB + deterministic retriever), `ChatbotService` (PII redaction, 0-hallucination refusal, disclaimers), `/api/v1/chatbot/query`, and `/chatbot` UI.
   - Verified `ruff check` + `pytest` (7/7 passing) and `next lint`, `tsc --noEmit`, `next build`.
 
+- **Phase 7 — WhatsApp Integration (`T7.1`–`T7.3` Completed):**
+  - Accepted `ADR-007` (Official Meta WhatsApp Cloud API) in `docs/architecture.md`.
+  - Implemented `whatsapp_client.py` (HMAC-SHA256 `X-Hub-Signature-256` verification + Graph API sender), `webhooks.py` (`GET`/`POST /api/v1/webhooks/whatsapp`), `WhatsAppService` (`SOS`, `CHECK_IN`, multilingual `LEGAL_QUERY`), and outbound guardian WhatsApp alert hook in `NotificationService`.
+  - Verified `ruff check` + `pytest` (8/8 passing).
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phases 5 & 6 completed).
+- **Active Tasks:** None currently in progress (Phase 7 completed).
 - **Current Blockers:** None.
 
 ---
@@ -117,15 +122,15 @@
 
 - **Browser/PWA Background Mic Limitation:** Mobile browsers suspend `AudioContext` and mic capture when backgrounded or screen-locked; native wrapper investigation is tracked in `T4.4`.
 - **Unresolved Vendor Decisions:** ADR-005 (LLM), ADR-006 (Routing/Tiles), and ADR-007 (WhatsApp provider) must be resolved before Phases 6, 5, and 7 respectively.
-- **Repository State:** Phases 0–6 are complete and verified. Ready for Phase 7 (`T7.1`).
+- **Repository State:** Phases 0–7 (all 5 core MVP features) are complete and verified. Ready for Phase 8 (`T8.1`).
 
 ---
 
 ## 8. Next Actions (Ordered)
 
-1. **`T7.1`:** Evaluate and select WhatsApp Provider (`ADR-007` — Meta Cloud API vs Twilio).
-2. **`T7.2` & `T7.3`:** Implement verified WhatsApp webhook handler, outbound SOS/check-in alerts, and inbound multilingual workflows.
-3. **Phase 8–10:** Admin/Institutional dashboards, E2E/security/accessibility testing, and release checklist (`docs/ending.md`).
+1. **`T8.1`:** Implement immutable `AUDIT_LOGS` model, migration, and audit logging service.
+2. **`T8.2` & `T8.3`:** Build incident moderation APIs, RBAC-scoped admin portal, and audit-log viewer.
+3. **Phases 9–10:** E2E/security/accessibility testing and release checklist (`docs/ending.md`).
 
 ---
 

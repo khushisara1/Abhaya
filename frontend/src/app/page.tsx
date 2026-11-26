@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
-import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function HomePage() {
   return (
@@ -16,9 +15,8 @@ export default function HomePage() {
             Safety Shouldn&apos;t Require Unlocking Your Phone.
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-[var(--color-forest-ink-muted)] sm:text-base">
-            ABHAYA now supports account registration, secure sessions, and trusted guardian
-            linking. Core SOS tracking, acoustic detection, safe routing, and legal guidance will
-            be enabled in upcoming phases.
+            ABHAYA brings together live SOS tracking, trusted guardian alerts, on-device acoustic
+            distress detection, safe-route risk mapping, and source-grounded legal guidance.
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -35,76 +33,113 @@ export default function HomePage() {
               Guardian Dashboard
             </Link>
             <Link
-              href="/acoustic"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
-            >
-              Acoustic AI
-            </Link>
-            <Link
-              href="/safe-map"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
-            >
-              Safe-Route Map
-            </Link>
-            <Link
-              href="/chatbot"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
-            >
-              Legal RAG Chatbot
-            </Link>
-            <Link
               href="/guardians"
               className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--color-amber-glow)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:opacity-90"
             >
-              Manage Trusted Guardians
+              Manage Guardians
             </Link>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-4">
-              <h2 className="text-base font-semibold text-[var(--color-forest-ink)]">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Link
+              href="/sos"
+              className="block rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-5 hover:border-[var(--color-walnut-brown)]"
+            >
+              <span className="inline-block rounded-full bg-[var(--color-sage-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-success)]">
+                Active
+              </span>
+              <h2 className="mt-2 text-base font-semibold text-[var(--color-forest-ink)]">
                 Live SOS &amp; Guardians
               </h2>
               <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
-                Guardian linking active • SOS tracking in Phase 3
+                Trigger SOS with GPS + battery status, queue updates offline, and stream live to
+                linked guardians.
               </p>
-              <div className="mt-3 space-y-2" aria-hidden="true">
-                <Skeleton className="h-3 w-3/4" label="Module placeholder" />
-                <Skeleton className="h-3 w-1/2" label="Module placeholder" />
-              </div>
-            </div>
+            </Link>
 
-            <div className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-4">
-              <h2 className="text-base font-semibold text-[var(--color-forest-ink)]">
+            <Link
+              href="/acoustic"
+              className="block rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-5 hover:border-[var(--color-walnut-brown)]"
+            >
+              <span className="inline-block rounded-full bg-[var(--color-sage-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-success)]">
+                Active
+              </span>
+              <h2 className="mt-2 text-base font-semibold text-[var(--color-forest-ink)]">
                 On-Device Acoustic AI
               </h2>
               <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
-                Scheduled for Phase 4
+                Opt-in Web Audio + TensorFlow.js distress detection with a cancellable pre-SOS
+                countdown. Zero audio uploaded.
               </p>
-              <div className="mt-3 space-y-2" aria-hidden="true">
-                <Skeleton className="h-3 w-2/3" label="Module placeholder" />
-                <Skeleton className="h-3 w-1/2" label="Module placeholder" />
-              </div>
-            </div>
+            </Link>
 
-            <div className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-4">
-              <h2 className="text-base font-semibold text-[var(--color-forest-ink)]">
-                Safe-Route &amp; Legal RAG
+            <Link
+              href="/safe-map"
+              className="block rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-5 hover:border-[var(--color-walnut-brown)]"
+            >
+              <span className="inline-block rounded-full bg-[var(--color-sage-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-success)]">
+                Active
+              </span>
+              <h2 className="mt-2 text-base font-semibold text-[var(--color-forest-ink)]">
+                Unsafe Hotspot &amp; Safe-Route Map
               </h2>
               <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
-                Scheduled for Phases 5–6
+                Compare walking routes scored against anonymized PostGIS community risk reports.
               </p>
-              <div className="mt-3 space-y-2" aria-hidden="true">
-                <Skeleton className="h-3 w-4/5" label="Module placeholder" />
-                <Skeleton className="h-3 w-1/2" label="Module placeholder" />
-              </div>
-            </div>
+            </Link>
+
+            <Link
+              href="/chatbot"
+              className="block rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-5 hover:border-[var(--color-walnut-brown)]"
+            >
+              <span className="inline-block rounded-full bg-[var(--color-sage-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-success)]">
+                Active
+              </span>
+              <h2 className="mt-2 text-base font-semibold text-[var(--color-forest-ink)]">
+                Multilingual Legal RAG Chatbot
+              </h2>
+              <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
+                Ask legal &amp; safety questions in English or Hindi grounded in verified Indian
+                statutes and helplines.
+              </p>
+            </Link>
+
+            <Link
+              href="/guardian-dashboard"
+              className="block rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-5 hover:border-[var(--color-walnut-brown)]"
+            >
+              <span className="inline-block rounded-full bg-[var(--color-sage-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-success)]">
+                Active
+              </span>
+              <h2 className="mt-2 text-base font-semibold text-[var(--color-forest-ink)]">
+                Guardian Live Dashboard
+              </h2>
+              <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
+                Monitor active SOS alerts, live WebSocket coordinates, and battery level for people
+                you protect.
+              </p>
+            </Link>
+
+            <Link
+              href="/guardians"
+              className="block rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-muted-beige)] p-5 hover:border-[var(--color-walnut-brown)]"
+            >
+              <span className="inline-block rounded-full bg-[var(--color-sage-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-success)]">
+                Active
+              </span>
+              <h2 className="mt-2 text-base font-semibold text-[var(--color-forest-ink)]">
+                Trusted Guardian Network
+              </h2>
+              <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
+                Invite trusted contacts, accept invitations, and control live-location permissions.
+              </p>
+            </Link>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-[var(--color-sand-divider)] bg-[var(--color-white)] py-4 text-center text-xs text-[var(--color-forest-ink-muted)]">
-        SurakshaAI — ABHAYA Phase 2
+        SurakshaAI — ABHAYA Platform
       </footer>
     </div>
   );

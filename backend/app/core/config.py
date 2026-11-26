@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     osrm_base_url: str = "https://router.project-osrm.org"
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.0-flash"
+    whatsapp_verify_token: str = "abhaya-dev-verify-token"
+    whatsapp_app_secret: str | None = None
+    whatsapp_access_token: str | None = None
+    whatsapp_phone_number_id: str | None = None
     log_level: str = "INFO"
 
     model_config = SettingsConfigDict(
