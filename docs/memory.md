@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Phase 1 Complete → Ready for Phase 2 (Authentication & User Management)
-- **Current Phase:** Phase 1 — Environment & Infrastructure Setup (Completed) → Next: Phase 2 (`T2.1`)
-- **Overall Status:** `backend/` (FastAPI + Supabase PostgreSQL/PostGIS + Ruff + Pytest), `frontend/` (Next.js 15 + TS + Tailwind v4 + PWA + `design.md` tokens), `docker-compose.yml` (optional local), `.env.example` templates, and `.github/workflows/ci.yml` are all complete and verified.
+- **Current Development Stage:** Phase 3 Complete → Ready for Phase 4 (AI Acoustic Detection)
+- **Current Phase:** Phase 3 — Core SOS System (Completed) → Next: Phase 4 (`T4.1`)
+- **Overall Status:** `sos_events` and `sos_locations` (PostGIS) migrations applied on Supabase; SOS REST APIs, WebSocket hub (`/api/v1/ws/sos/{id}`), NotificationService, offline queue, `/sos`, and `/guardian-dashboard` are implemented and verified.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -40,11 +40,23 @@
   - Built Next.js 15 + TypeScript + Tailwind v4 + PWA shell (`frontend/src/app/layout.tsx`, `page.tsx`, `styles/tokens.css`, `components/ui/Skeleton.tsx`, `public/manifest.json`, `public/sw.js`) and verified `next lint`, `tsc --noEmit`, and `next build`.
   - Created `.github/workflows/ci.yml`.
 
+- **Phase 2 — Authentication & User Management (`T2.1`–`T2.4` Completed):**
+  - Added `User` and `GuardianLink` SQLAlchemy models (`backend/app/models/`) and Alembic async migrations (`backend/alembic/versions/20261127_0001_create_users_and_guardian_links.py`), verified `upgrade`/`downgrade`/`upgrade` on Supabase.
+  - Implemented Argon2id hashing, JWT access + rotating `HttpOnly` refresh tokens (`backend/app/core/security.py`), sliding-window rate limiter (`backend/app/middleware/rate_limit.py`), RBAC guards (`backend/app/core/dependencies.py`), `/api/v1/auth/*`, `/api/v1/users/me`, and `/api/v1/guardians/*`.
+  - Built frontend `AuthProvider`, `/login`, `/register`, and `/guardians` UI (`frontend/src/app/`).
+  - Verified `ruff check` + `pytest` (4/4 passing) and `next lint`, `tsc --noEmit`, `next build`.
+
+- **Phase 3 — Core SOS System (`T3.1`–`T3.4` Completed):**
+  - Added `SOSEvent` & `SOSLocation` (PostGIS Geography Point 4326) models and Alembic migration (`20261127_0002_create_sos_tables.py`), applied to Supabase.
+  - Implemented `/api/v1/sos/*` endpoints, `SOSService`, `NotificationService` (bounded retries), and authenticated `SOSWebSocketManager` (`/api/v1/ws/sos/{id}`).
+  - Built frontend offline SOS queue (`frontend/src/features/sos/offlineQueue.ts`), `/sos`, and `/guardian-dashboard` UI.
+  - Verified `ruff check` + `pytest` (5/5 passing) and `next lint`, `tsc --noEmit`, `next build`.
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phase 1 completed).
+- **Active Tasks:** None currently in progress (Phase 3 completed).
 - **Current Blockers:** None.
 
 ---
@@ -91,15 +103,15 @@
 
 - **Browser/PWA Background Mic Limitation:** Mobile browsers suspend `AudioContext` and mic capture when backgrounded or screen-locked; native wrapper investigation is tracked in `T4.4`.
 - **Unresolved Vendor Decisions:** ADR-005 (LLM), ADR-006 (Routing/Tiles), and ADR-007 (WhatsApp provider) must be resolved before Phases 6, 5, and 7 respectively.
-- **Repository State:** Phase 1 baseline is complete and verified against Supabase PostgreSQL + PostGIS. Ready for Phase 2 (`T2.1`).
+- **Repository State:** Phase 3 is complete and verified. Ready for Phase 4 (`T4.1`).
 
 ---
 
 ## 8. Next Actions (Ordered)
 
-1. **`T2.1`:** Add Alembic and implement `USERS` + `GUARDIAN_LINKS` database models and initial migration.
-2. **`T2.2`:** Implement `/api/v1/auth/*` registration, login, password hashing, and JWT/refresh token rotation.
-3. **`T2.3`:** Implement RBAC middleware and `/api/v1/users/me` profile/deletion endpoints.
+1. **`T4.1`:** Curate/evaluate acoustic distress model for TensorFlow.js and document FP/FN metrics & limitations.
+2. **`T4.2` & `T4.3`:** Implement Web Audio API preprocessing, on-device TF.js inference, consent gate, and cancellable pre-SOS countdown.
+3. **`T4.4`:** Document native background audio spike/ADR in `architecture.md`.
 
 ---
 

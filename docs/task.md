@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phase 1 — Environment & Infrastructure Setup (Completed: 5 of 5 tasks) → Next: Phase 2 — Authentication & User Management (`T2.1`)
-- **Overall Status:** Phase 1 Complete (Supabase + PostGIS, FastAPI, Next.js PWA, and CI Verified)
+- **Current Phase:** Phase 3 — Core SOS System (Completed: 4 of 4 tasks) → Next: Phase 4 — AI Acoustic Detection (`T4.1`)
+- **Overall Status:** Phase 3 Complete (SOS Migrations, REST APIs, WebSocket Live Tracking, Notification Service, Offline Queue, and Guardian Dashboard Verified)
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -77,26 +77,26 @@
   - **Description:** Implement `USERS` and `GUARDIAN_LINKS` models and Alembic migrations.
   - **Deliverable:** Alembic migration + ORM models.
   - **Dependencies:** T1.2, T1.3.
-  - **Completion Criteria:** Migrations apply and roll back cleanly.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Migrations apply and roll back cleanly. *(Verified on Supabase: `upgrade head` → `downgrade base` → `upgrade head`.)*
+  - **Status:** `[x]` Completed
 - **T2.2 — Auth Endpoints & Secure Session Management**
   - **Description:** Implement registration, login, password hashing (`Argon2id`/`bcrypt`), JWT access + rotating `HttpOnly` refresh tokens, and rate limiting.
   - **Deliverable:** `/api/v1/auth/*` endpoints + unit/integration tests.
   - **Dependencies:** T2.1.
   - **Completion Criteria:** Auth flow tested; invalid tokens/rate-limit breaches rejected.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T2.3 — RBAC Middleware & User Profile APIs**
   - **Description:** Implement role guards (`user`, `guardian`, `admin`, `authority`) and `/api/v1/users/me` profile/deletion endpoints.
   - **Deliverable:** RBAC dependencies + user profile APIs.
   - **Dependencies:** T2.2.
   - **Completion Criteria:** Unauthorized role access returns `403`; user deletion/export paths verified.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T2.4 — Guardian Invitation & Linking Flow**
   - **Description:** Implement guardian invite, acceptance, revocation, and scoping (`can_view_live_location`).
   - **Deliverable:** `/api/v1/guardians/*` APIs + frontend guardian management UI.
   - **Dependencies:** T2.3.
   - **Completion Criteria:** Only accepted, linked guardians can view a user's emergency status.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 
@@ -106,25 +106,25 @@
   - **Deliverable:** `/api/v1/sos/*` endpoints + migrations.
   - **Dependencies:** T2.4.
   - **Completion Criteria:** SOS creation, cancellation, and history retrieval verified with strict ownership checks.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T3.2 — Real-Time WebSocket Tracking Hub**
   - **Description:** Implement authenticated WebSocket `/ws/sos/{id}` for streaming live coordinates and battery status to authorized guardians.
   - **Deliverable:** WebSocket hub + authorization tests.
   - **Dependencies:** T3.1.
   - **Completion Criteria:** Unlinked users/guardians are rejected; linked guardians receive live updates.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T3.3 — Multi-Channel Guardian Notification Service**
   - **Description:** Build notification dispatcher (Push/SMS/Email fallback) triggered on SOS creation with retry handling.
   - **Deliverable:** Notification service module + failure-retry tests.
   - **Dependencies:** T3.1.
-  - **Completion Criteria:** Guardians receive alerts upon SOS trigger; failures are logged and retried.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Guardians receive alerts upon SOS trigger; failures are logged and retried. *(In-app dashboard dispatch + bounded retry implemented; external WhatsApp/SMS channels integrate in Phase 7.)*
+  - **Status:** `[x]` Completed
 - **T3.4 — User SOS UI, Offline Queue & Guardian Dashboard**
   - **Description:** Build accessible SOS trigger/cancel UI, offline local queueing with sync-on-reconnect, and Guardian live-tracking dashboard.
   - **Deliverable:** Frontend SOS & Guardian Dashboard features.
   - **Dependencies:** T1.4, T3.2, T3.3.
   - **Completion Criteria:** End-to-end manual SOS → guardian live view → cancellation verified.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 

@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     database_url: str = Field(
         default="postgresql+asyncpg://abhaya:abhaya_dev_password@localhost:5432/abhaya_db"
     )
+    jwt_secret_key: str = Field(default="dev-insecure-change-in-production-32bytes")
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
+    cookie_secure: bool = False
     cors_origins: str = "http://localhost:3000"
     log_level: str = "INFO"
 

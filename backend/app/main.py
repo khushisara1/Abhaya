@@ -1,7 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.auth import router as auth_router
+from app.api.v1.guardians import router as guardians_router
 from app.api.v1.health import router as health_router
+from app.api.v1.sos import router as sos_router
+from app.api.v1.users import router as users_router
+from app.api.v1.ws_sos import router as ws_sos_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.middleware.request_id import RequestIDMiddleware
@@ -29,6 +34,11 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health_router, prefix=settings.api_v1_prefix)
+    app.include_router(auth_router, prefix=settings.api_v1_prefix)
+    app.include_router(users_router, prefix=settings.api_v1_prefix)
+    app.include_router(guardians_router, prefix=settings.api_v1_prefix)
+    app.include_router(sos_router, prefix=settings.api_v1_prefix)
+    app.include_router(ws_sos_router, prefix=settings.api_v1_prefix)
     return app
 
 

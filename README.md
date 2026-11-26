@@ -64,8 +64,8 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 1 — Environment & Infrastructure Setup (**Completed**)
-- **Next Phase:** Phase 2 — Authentication & User Management (`T2.1`–`T2.4` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phase 3 — Core SOS System (**Completed**)
+- **Next Phase:** Phase 4 — AI Acoustic Detection (`T4.1`–`T4.4` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status
 

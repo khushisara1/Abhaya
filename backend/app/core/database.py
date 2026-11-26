@@ -1,4 +1,5 @@
 import logging
+from collections.abc import AsyncGenerator
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -22,6 +23,12 @@ async_session_factory = async_sessionmaker(
     class_=AsyncSession,
     expire_on_commit=False,
 )
+
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """Yield an async database session per request."""
+    async with async_session_factory() as session:
+        yield session
 
 
 async def check_db_connection() -> tuple[bool, str | None]:

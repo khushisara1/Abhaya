@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Noto_Sans } from "next/font/google";
+import { AuthProvider } from "@/features/auth/AuthContext";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -56,7 +57,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );
