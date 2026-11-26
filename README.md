@@ -64,8 +64,8 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 9 — Integration & Testing (**Completed**)
-- **Next Phase:** Phase 10 — Deployment & Launch Preparation (`T10.1`–`T10.3` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phase 10 — Deployment & Launch Preparation (`[~]` In Progress — Dockerfiles, [`docs/deployment.md`](./docs/deployment.md), legal/404 pages, and [`docs/ending.md`](./docs/ending.md) pre-launch pass complete; live hosting pending)
+- **Next Phase:** Complete live deployment checks (`T10.1`–`T10.3`) → Phase 11 (`T11.1`–`T11.2`)
 
 ## Development Setup Status
 

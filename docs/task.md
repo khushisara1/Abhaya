@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phase 9 — Integration & Testing (Completed: 4 of 4 tasks) → Next: Phase 10 — Deployment & Launch Preparation (`T10.1`)
-- **Overall Status:** Phases 0–9 Complete (All Features, Security/Privacy, Accessibility Baseline, and E2E Tests Verified)
+- **Current Phase:** Phase 10 — Deployment & Launch Preparation (`T10.1`–`T10.3` In Progress: Dockerfiles, deployment guide, 404/Privacy/Terms pages, and `ending.md` pre-launch pass complete; live hosting, backup drill, and Lighthouse/prod checks await production domain)
+- **Overall Status:** Phases 0–9 Complete; Phase 10 Codebase & Release Docs Ready for Live Deployment
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -289,20 +289,20 @@
   - **Description:** Provision production hosting, managed PostgreSQL+PostGIS, TLS certificates, and cloud secret manager.
   - **Deliverable:** Production infrastructure config.
   - **Dependencies:** T9.2.
-  - **Completion Criteria:** Zero hardcoded secrets; TLS enforced.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Zero hardcoded secrets; TLS enforced. *(Created `backend/Dockerfile`, `frontend/Dockerfile`, and `docs/deployment.md`; live cloud provisioning pending host selection.)*
+  - **Status:** `[~]` In Progress
 - **T10.2 — Monitoring, Alerting & Backup Verification**
   - **Description:** Configure uptime checks, structured log aggregation, error alerting, and automated DB backup/restore drills.
   - **Deliverable:** Monitoring dashboards + tested backup restore.
   - **Dependencies:** T10.1.
-  - **Completion Criteria:** Restore drill succeeds; alert rules verified.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Restore drill succeeds; alert rules verified. *(JSON logs, `/api/v1/health`, and backup/alerting runbook documented in `docs/deployment.md`; live drill pending prod host.)*
+  - **Status:** `[~]` In Progress
 - **T10.3 — Execute Post-Completion Release Checklist (`docs/ending.md`)**
   - **Description:** Walk through every item in `docs/ending.md` and resolve or document status.
   - **Deliverable:** Completed `docs/ending.md` sign-off.
   - **Dependencies:** T9.1–T9.4, T10.2.
-  - **Completion Criteria:** All applicable items marked `Completed`; no `Blocked` items.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** All applicable items marked `Completed`; no `Blocked` items. *(Added `not-found.tsx`, `privacy/page.tsx`, `terms/page.tsx`; codebase items marked `Completed`, live-prod items marked `Pending`.)*
+  - **Status:** `[~]` In Progress
 
 ---
 

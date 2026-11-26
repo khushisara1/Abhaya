@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Phase 9 Complete → Ready for Phase 10 (Deployment & Launch Preparation)
-- **Current Phase:** Phase 9 — Integration & Testing (Completed) → Next: Phase 10 (`T10.1`)
-- **Overall Status:** All Phases 0–9 complete. `docs/phase9-audit-report.md` recorded; backend (`ruff` + `pytest` 10/10) and frontend (`next lint`, `tsc --noEmit`, `next build` 13 routes) all passing.
+- **Current Development Stage:** Phase 10 In Progress (Deployment Artifacts & Legal/404 Pages Ready; Live Hosting Pending)
+- **Current Phase:** Phase 10 — Deployment & Launch Preparation (`T10.1`–`T10.3` In Progress)
+- **Overall Status:** Phases 0–9 complete; `backend/Dockerfile`, `frontend/Dockerfile`, `docs/deployment.md`, `/privacy`, `/terms`, `not-found.tsx`, and updated `docs/ending.md` are in place. Live production provisioning, backup restore drill, and Lighthouse/screen-reader audit remain pending deployment to a live domain.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -81,12 +81,17 @@
   - Ran frontend secret scan (0 leaks), `ruff check` + `pytest` (10/10 passing), and `next lint`, `tsc --noEmit`, `next build` (all 13 routes built).
   - Documented audit scope and findings in `docs/phase9-audit-report.md`.
 
+- **Phase 10 — Deployment & Launch Preparation (`T10.1`–`T10.3` In Progress):**
+  - Created `backend/Dockerfile`, `frontend/Dockerfile`, and `docs/deployment.md`.
+  - Added `frontend/src/app/not-found.tsx`, `privacy/page.tsx`, `terms/page.tsx`, and footer links.
+  - Updated `docs/ending.md` statuses honestly (codebase checks `Completed`; live-domain/prod checks `Pending`).
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phase 9 completed).
-- **Current Blockers:** None.
+- **Active Tasks:** `T10.1`–`T10.3` — Codebase and container artifacts ready; awaiting live production hosting/domain to execute live backup restore drill, external uptime alerts, and production Lighthouse/a11y sign-off.
+- **Current Blockers:** Live production hosting environment not yet provisioned.
 
 ---
 

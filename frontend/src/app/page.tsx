@@ -139,7 +139,15 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-[var(--color-sand-divider)] bg-[var(--color-white)] py-4 text-center text-xs text-[var(--color-forest-ink-muted)]">
-        SurakshaAI — ABHAYA Platform
+        <span>SurakshaAI — ABHAYA Platform</span>
+        <span className="mx-2">•</span>
+        <Link href="/privacy" className="underline hover:text-[var(--color-forest-ink)]">
+          Privacy Policy
+        </Link>
+        <span className="mx-2">•</span>
+        <Link href="/terms" className="underline hover:text-[var(--color-forest-ink)]">
+          Terms &amp; Disclaimers
+        </Link>
       </footer>
     </div>
   );
