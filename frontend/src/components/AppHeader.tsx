@@ -34,6 +34,24 @@ export function AppHeader() {
             SOS
           </Link>
           <Link
+            href="/acoustic"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-forest-ink)] hover:bg-[var(--color-sage-tint)]"
+          >
+            Acoustic AI
+          </Link>
+          <Link
+            href="/safe-map"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-forest-ink)] hover:bg-[var(--color-sage-tint)]"
+          >
+            Safe Map
+          </Link>
+          <Link
+            href="/chatbot"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-forest-ink)] hover:bg-[var(--color-sage-tint)]"
+          >
+            Legal AI
+          </Link>
+          <Link
             href="/guardian-dashboard"
             className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-forest-ink)] hover:bg-[var(--color-sage-tint)]"
           >

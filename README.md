@@ -64,8 +64,8 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 3 — Core SOS System (**Completed**)
-- **Next Phase:** Phase 4 — AI Acoustic Detection (`T4.1`–`T4.4` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phases 5 & 6 — Geospatial Intelligence & Legal RAG Chatbot (**Completed**)
+- **Next Phase:** Phase 7 — WhatsApp Integration (`T7.1`–`T7.3` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status
 

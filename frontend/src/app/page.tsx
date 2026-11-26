@@ -35,6 +35,24 @@ export default function HomePage() {
               Guardian Dashboard
             </Link>
             <Link
+              href="/acoustic"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
+            >
+              Acoustic AI
+            </Link>
+            <Link
+              href="/safe-map"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
+            >
+              Safe-Route Map
+            </Link>
+            <Link
+              href="/chatbot"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
+            >
+              Legal RAG Chatbot
+            </Link>
+            <Link
               href="/guardians"
               className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--color-amber-glow)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:opacity-90"
             >

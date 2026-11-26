@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
     cookie_secure: bool = False
     cors_origins: str = "http://localhost:3000"
+    osrm_base_url: str = "https://router.project-osrm.org"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.0-flash"
     log_level: str = "INFO"
 
     model_config = SettingsConfigDict(

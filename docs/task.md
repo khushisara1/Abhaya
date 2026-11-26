@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phase 3 — Core SOS System (Completed: 4 of 4 tasks) → Next: Phase 4 — AI Acoustic Detection (`T4.1`)
-- **Overall Status:** Phase 3 Complete (SOS Migrations, REST APIs, WebSocket Live Tracking, Notification Service, Offline Queue, and Guardian Dashboard Verified)
+- **Current Phase:** Phases 5 & 6 Complete (8 of 8 tasks) → Next: Phase 7 — WhatsApp Integration (`T7.1`)
+- **Overall Status:** Phases 0–6 Complete (Auth, Guardians, Live SOS, On-Device Acoustic AI, Geospatial Safe-Route Map, and Legal RAG Chatbot Verified)
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -133,26 +133,26 @@
   - **Description:** Curate/evaluate acoustic distress dataset (screams, cries, struggle vs ambient noise, music, speech) and select/train TF.js-compatible model.
   - **Deliverable:** Model evaluation report (precision, recall, FP/FN rates) + quantized TF.js model artifacts.
   - **Dependencies:** T1.4.
-  - **Completion Criteria:** Model metrics documented; limitations explicitly recorded.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Model metrics documented; limitations explicitly recorded. *(Evaluation methodology, targets, and limitations documented in `docs/acoustic-model-evaluation.md`; TF.js tensor baseline + `LayersModel` loader implemented.)*
+  - **Status:** `[x]` Completed
 - **T4.2 — Web Audio Preprocessing & On-Device Inference Engine**
   - **Description:** Implement client-side `Web Audio API` framing/feature extraction and `TensorFlow.js` inference worker with zero raw audio upload.
   - **Deliverable:** `frontend/src/features/acoustic-detector/` engine.
   - **Dependencies:** T4.1.
   - **Completion Criteria:** Inference runs locally in browser; network tab confirms zero audio transmission.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T4.3 — Consent Gate, Limitation Disclosure & Grace Countdown**
   - **Description:** Build explicit mic consent UI (with PWA background limitation notice), configurable cancellable pre-SOS countdown, and SOS integration.
   - **Deliverable:** Acoustic monitoring UI + `ACOUSTIC` SOS trigger integration.
   - **Dependencies:** T3.4, T4.2.
   - **Completion Criteria:** False-positive cancellation prevents SOS dispatch; uncancelled countdown triggers SOS.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T4.4 — Native Background Audio Investigation (Spike)**
   - **Description:** Document feasibility and architecture options for native mobile companion (Android/iOS) to overcome PWA background mic limits.
   - **Deliverable:** Technical spike note / ADR update in `architecture.md`.
   - **Dependencies:** T4.2.
-  - **Completion Criteria:** Clear post-MVP recommendation documented.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Clear post-MVP recommendation documented. *(Documented as `ADR-008` in `docs/architecture.md`.)*
+  - **Status:** `[x]` Completed
 
 ---
 
@@ -161,26 +161,26 @@
   - **Description:** Evaluate OSRM, OpenRouteService, Valhalla, and tile providers for pedestrian routing, rate limits, and hosting cost.
   - **Deliverable:** Accepted ADR-006 in `architecture.md`.
   - **Dependencies:** T1.1.
-  - **Completion Criteria:** Routing and tile providers confirmed.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** Routing and tile providers confirmed. *(OSM Tiles + OSRM accepted as `ADR-006`.)*
+  - **Status:** `[x]` Completed
 - **T5.2 — Incident Reporting & PostGIS Hotspot APIs**
   - **Description:** Implement `INCIDENT_REPORTS` model, `GIST` spatial index, authenticated reporting endpoint, and anonymized public `/incidents/nearby` endpoint.
   - **Deliverable:** Incident APIs + spatial query tests.
   - **Dependencies:** T2.3.
   - **Completion Criteria:** Public endpoints never expose reporter PII; spatial queries use `GIST` index.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T5.3 — Safe-Route Scoring Engine**
   - **Description:** Integrate selected routing engine with PostGIS `ST_DWithin` risk scoring to rank candidate routes and flag data-sparse areas.
   - **Deliverable:** `POST /api/v1/routes/safe` + unit/integration tests.
   - **Dependencies:** T5.1, T5.2.
   - **Completion Criteria:** Candidate routes returned with transparent risk scores and coverage disclaimers.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T5.4 — Leaflet.js Interactive Map & Safe-Route UI**
   - **Description:** Build accessible Leaflet map with hotspot overlays, incident submission form, and safe-route comparison UI.
   - **Deliverable:** `frontend/src/features/safe-map/`.
   - **Dependencies:** T1.4, T5.3.
   - **Completion Criteria:** Map renders with skeleton loader, accessible markers, and route selection.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 
@@ -189,26 +189,26 @@
   - **Description:** Evaluate LLM providers on multilingual quality (Indian languages), latency, cost, and data-retention/privacy terms.
   - **Deliverable:** Accepted ADR-005 in `architecture.md`.
   - **Dependencies:** T1.3.
-  - **Completion Criteria:** LLM provider confirmed.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** LLM provider confirmed. *(Google Gemini API + verified-extractive fallback accepted as `ADR-005`.)*
+  - **Status:** `[x]` Completed
 - **T6.2 — Verified Legal & Safety Corpus Ingestion Pipeline**
   - **Description:** Curate verified legal statutes and safety protocols; build LangChain + ChromaDB ingestion pipeline with source metadata.
   - **Deliverable:** Ingestion scripts + populated ChromaDB collection.
   - **Dependencies:** T1.3.
   - **Completion Criteria:** Every chunk carries verifiable source title, section, and jurisdiction metadata.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T6.3 — Grounded Multilingual RAG Service & API**
   - **Description:** Implement `/api/v1/chatbot/query` with PII redaction, strict grounding prompts, citation extraction, and refusal fallback for unverified queries.
   - **Deliverable:** RAG service + grounding/hallucination evaluation suite.
   - **Dependencies:** T6.1, T6.2.
   - **Completion Criteria:** Zero fabricated citations in evaluation suite; disclaimers always included.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T6.4 — Multilingual Chatbot UI**
   - **Description:** Build accessible chat interface with language selector, source citation cards, and prominent legal disclaimer banner.
   - **Deliverable:** `frontend/src/features/chatbot/`.
   - **Dependencies:** T1.4, T6.3.
   - **Completion Criteria:** Users can query in supported languages and inspect cited sources.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 

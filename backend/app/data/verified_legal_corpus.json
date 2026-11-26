@@ -1,0 +1,56 @@
+[
+  {
+    "source_id": "IN-HELPLINES-01",
+    "title": "Official Indian Emergency & Women Safety Helplines",
+    "section": "National Helplines (112 / 181 / 1091 / 1930)",
+    "jurisdiction": "India",
+    "language": "en",
+    "keywords": ["emergency", "police", "helpline", "112", "181", "1091", "1930", "cyber", "sos", "call", "आपातकाल", "पुलिस", "हेल्पलाइन"],
+    "content": "For immediate physical danger in India, dial 112 (Emergency Response Support System - ERSS). Dial 181 for the Women Helpline, 1091 for Police Women Helpline, and 1930 for Cyber Crime Helpline (or report at cybercrime.gov.in)."
+  },
+  {
+    "source_id": "IN-BNSS-173-ZERO-FIR",
+    "title": "Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023",
+    "section": "Section 173 (Zero FIR & e-FIR)",
+    "jurisdiction": "India",
+    "language": "en",
+    "keywords": ["fir", "zero fir", "police station", "complaint", "jurisdiction", "bnss", "173", "रिपोर्ट", "एफआईआर", "थाना"],
+    "content": "Under Section 173 of the Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023, information relating to the commission of a cognizable offence may be given to any police station irrespective of the area where the offence was committed (Zero FIR), and the police are obligated to record it and transfer it to the jurisdictional station if needed."
+  },
+  {
+    "source_id": "IN-BNS-78-STALKING",
+    "title": "Bharatiya Nyaya Sanhita (BNS), 2023",
+    "section": "Section 78 (Stalking)",
+    "jurisdiction": "India",
+    "language": "en",
+    "keywords": ["stalking", "following", "cyberstalking", "harassment", "bns", "78", "पीछा", "स्टॉकिंग"],
+    "content": "Section 78 of the Bharatiya Nyaya Sanhita (BNS), 2023 criminalizes stalking—including following a woman, contacting or attempting to contact her repeatedly despite clear disinterest, or monitoring her use of the internet, email, or any other electronic communication."
+  },
+  {
+    "source_id": "IN-BNS-74-79-MODESTY",
+    "title": "Bharatiya Nyaya Sanhita (BNS), 2023",
+    "section": "Sections 74 & 79 (Assault / Insult to Modesty)",
+    "jurisdiction": "India",
+    "language": "en",
+    "keywords": ["assault", "harassment", "molestation", "verbal", "gesture", "bns", "74", "79", "छेड़छाड़", "उत्पीड़न"],
+    "content": "Section 74 BNS penalizes assault or criminal force against a woman with intent to outrage her modesty. Section 79 BNS penalizes words, gestures, or acts intended to insult the modesty of a woman or intrude upon her privacy."
+  },
+  {
+    "source_id": "IN-POSH-2013",
+    "title": "Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013",
+    "section": "Sections 4, 6 & 9 (ICC / LCC Complaint)",
+    "jurisdiction": "India",
+    "language": "en",
+    "keywords": ["workplace", "office", "posh", "icc", "lcc", "sexual harassment", "कार्यस्थल", "ऑफिस"],
+    "content": "Under the POSH Act, 2013, every organization with 10 or more employees must constitute an Internal Complaints Committee (ICC). Aggrieved women can submit a written complaint to the ICC (or the district Local Complaints Committee if the organization has fewer than 10 employees or the complaint is against the employer) within 3 months of the incident."
+  },
+  {
+    "source_id": "IN-PWDVA-2005",
+    "title": "Protection of Women from Domestic Violence Act, 2005",
+    "section": "Sections 12, 18 & 19 (Protection & Residence Orders)",
+    "jurisdiction": "India",
+    "language": "en",
+    "keywords": ["domestic", "violence", "family", "husband", "home", "protection order", "घरेलू", "हिंसा"],
+    "content": "The Protection of Women from Domestic Violence Act, 2005 provides civil remedies including Protection Orders, Residence Orders, and Monetary Relief for women facing physical, emotional, verbal, sexual, or economic abuse in a domestic relationship. Help can be sought via a Protection Officer, Service Provider, Magistrate, or helpline 181."
+  }
+]

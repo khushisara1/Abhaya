@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Phase 3 Complete → Ready for Phase 4 (AI Acoustic Detection)
-- **Current Phase:** Phase 3 — Core SOS System (Completed) → Next: Phase 4 (`T4.1`)
-- **Overall Status:** `sos_events` and `sos_locations` (PostGIS) migrations applied on Supabase; SOS REST APIs, WebSocket hub (`/api/v1/ws/sos/{id}`), NotificationService, offline queue, `/sos`, and `/guardian-dashboard` are implemented and verified.
+- **Current Development Stage:** Phases 5 & 6 Complete → Ready for Phase 7 (WhatsApp Integration)
+- **Current Phase:** Phases 5 & 6 Completed → Next: Phase 7 (`T7.1`)
+- **Overall Status:** `incident_reports` (PostGIS) migration applied on Supabase; anonymized hotspots, OSRM safe-route scoring, Leaflet map (`/safe-map`), ChromaDB verified legal corpus, Gemini/extractive RAG (`/api/v1/chatbot/query`), and `/chatbot` UI are implemented and verified.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -52,11 +52,25 @@
   - Built frontend offline SOS queue (`frontend/src/features/sos/offlineQueue.ts`), `/sos`, and `/guardian-dashboard` UI.
   - Verified `ruff check` + `pytest` (5/5 passing) and `next lint`, `tsc --noEmit`, `next build`.
 
+- **Phase 4 — AI Acoustic Detection (`T4.1`–`T4.4` Completed):**
+  - Documented evaluation methodology, FP/FN targets, and limitations in `docs/acoustic-model-evaluation.md`, and native background audio spike (`ADR-008`) in `docs/architecture.md`.
+  - Installed `@tensorflow/tfjs` and implemented on-device Web Audio + TF.js inference (`frontend/src/features/acoustic-detector/model.ts`, `audioEngine.ts`) with zero audio upload.
+  - Built `/acoustic` consent gate, browser background limitation disclosure, cancellable pre-SOS grace countdown, and `ACOUSTIC` SOS integration.
+  - Verified `next lint`, `tsc --noEmit`, and `next build` pass cleanly.
+
+- **Phase 5 — Geospatial Intelligence (`T5.1`–`T5.4` Completed):**
+  - Accepted `ADR-006` (OSM Tiles + OSRM pedestrian routing with fallback corridor).
+  - Added `IncidentReport` model + migration (`20261127_0003_create_incident_reports.py`) applied on Supabase, `/api/v1/incidents` (anonymized public `/nearby`), `SafeRouteService` (`/api/v1/routes/safe`), and Leaflet.js `/safe-map` UI.
+- **Phase 6 — Legal & Safety RAG Chatbot (`T6.1`–`T6.4` Completed):**
+  - Accepted `ADR-005` (Google Gemini API + verified-extractive fallback).
+  - Curated `verified_legal_corpus.json` (BNS/BNSS/POSH/PWDVA/official helplines), built `VerifiedLegalStore` (ChromaDB + deterministic retriever), `ChatbotService` (PII redaction, 0-hallucination refusal, disclaimers), `/api/v1/chatbot/query`, and `/chatbot` UI.
+  - Verified `ruff check` + `pytest` (7/7 passing) and `next lint`, `tsc --noEmit`, `next build`.
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phase 3 completed).
+- **Active Tasks:** None currently in progress (Phases 5 & 6 completed).
 - **Current Blockers:** None.
 
 ---
@@ -103,15 +117,15 @@
 
 - **Browser/PWA Background Mic Limitation:** Mobile browsers suspend `AudioContext` and mic capture when backgrounded or screen-locked; native wrapper investigation is tracked in `T4.4`.
 - **Unresolved Vendor Decisions:** ADR-005 (LLM), ADR-006 (Routing/Tiles), and ADR-007 (WhatsApp provider) must be resolved before Phases 6, 5, and 7 respectively.
-- **Repository State:** Phase 3 is complete and verified. Ready for Phase 4 (`T4.1`).
+- **Repository State:** Phases 0–6 are complete and verified. Ready for Phase 7 (`T7.1`).
 
 ---
 
 ## 8. Next Actions (Ordered)
 
-1. **`T4.1`:** Curate/evaluate acoustic distress model for TensorFlow.js and document FP/FN metrics & limitations.
-2. **`T4.2` & `T4.3`:** Implement Web Audio API preprocessing, on-device TF.js inference, consent gate, and cancellable pre-SOS countdown.
-3. **`T4.4`:** Document native background audio spike/ADR in `architecture.md`.
+1. **`T7.1`:** Evaluate and select WhatsApp Provider (`ADR-007` — Meta Cloud API vs Twilio).
+2. **`T7.2` & `T7.3`:** Implement verified WhatsApp webhook handler, outbound SOS/check-in alerts, and inbound multilingual workflows.
+3. **Phase 8–10:** Admin/Institutional dashboards, E2E/security/accessibility testing, and release checklist (`docs/ending.md`).
 
 ---
 
