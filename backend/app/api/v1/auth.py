@@ -25,7 +25,7 @@ def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
         value=refresh_token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite="none" if settings.cookie_secure else "lax",
         max_age=settings.refresh_token_expire_days * 86400,
         path=f"{settings.api_v1_prefix}/auth",
     )
@@ -99,4 +99,6 @@ async def logout(request: Request, response: Response) -> None:
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
         path=f"{settings.api_v1_prefix}/auth",
+        secure=settings.cookie_secure,
+        samesite="none" if settings.cookie_secure else "lax",
     )
