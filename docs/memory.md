@@ -8,9 +8,9 @@
 
 - **Project Name:** ABHAYA (by SurakshaAI)
 - **Purpose:** AI-powered personal safety & threat intelligence platform (*"Safety Shouldn't Require Unlocking Your Phone."*).
-- **Current Development Stage:** Pre-Implementation / Foundation Initialized
-- **Current Phase:** Phase 0 Complete → Ready for Phase 1 (Environment & Infrastructure Setup)
-- **Overall Status:** All 8 foundation documents created. Zero application code, database migrations, or packages have been installed yet.
+- **Current Development Stage:** Phase 1 Scaffolding & Baseline Complete (awaiting Docker Desktop start for `T1.2` live PostGIS verification)
+- **Current Phase:** Phase 1 — Environment & Infrastructure Setup → Next: Verify `T1.2` & start Phase 2 (`T2.1`)
+- **Overall Status:** `backend/` (FastAPI + Ruff + Pytest), `frontend/` (Next.js 15 + TS + Tailwind v4 + PWA + `design.md` tokens), `docker-compose.yml`, `.env.example` templates, and `.github/workflows/ci.yml` are created and verified.
 - **Architectural Direction:** Next.js + TypeScript PWA (`frontend/`), Python + FastAPI (`backend/`), PostgreSQL + PostGIS, on-device TensorFlow.js + Web Audio API, LangChain + ChromaDB RAG, Leaflet.js mapping, WebSockets, and WhatsApp Business API/Twilio.
 - **Critical Constraints:**
   - Browsers/PWAs cannot guarantee continuous background microphone access when locked or backgrounded.
@@ -33,12 +33,18 @@
   - Created [`docs/ending.md`](./ending.md) — Post-completion release checklist (for final release phase only).
   - Created [`README.md`](../README.md) — Repository entry point and documentation index.
 
+- **Phase 1 — Environment & Infrastructure Setup (`T1.1`, `T1.3`, `T1.4`, `T1.5` Completed; `T1.2` In Progress):**
+  - Created `.gitignore`, `.env.example`, `backend/.env.example`, `frontend/.env.example`, and `docker-compose.yml` (`postgis/postgis:16-3.4`).
+  - Built FastAPI backend skeleton (`backend/app/main.py`, `core/config.py`, `core/logging.py`, `core/database.py`, `middleware/request_id.py`, `api/v1/health.py`) and verified `ruff check` + `pytest` (2/2 passing).
+  - Built Next.js 15 + TypeScript + Tailwind v4 + PWA shell (`frontend/src/app/layout.tsx`, `page.tsx`, `styles/tokens.css`, `components/ui/Skeleton.tsx`, `public/manifest.json`, `public/sw.js`) and verified `next lint`, `tsc --noEmit`, and `next build`.
+  - Created `.github/workflows/ci.yml`.
+
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** None currently in progress (Phase 0 foundation just completed).
-- **Current Blockers:** None for Phase 1 scaffolding (`T1.1`–`T1.5`).
+- **Active Tasks:** `T1.2` — `docker-compose.yml` is ready; `docker compose up -d` could not connect because Docker Desktop is not currently running on the host (`//./pipe/dockerDesktopLinuxEngine` not found).
+- **Current Blockers:** Docker Desktop needs to be started on Windows before running `docker compose up -d` and `SELECT PostGIS_Version();` (also needed for Phase 2 Alembic migrations).
 
 ---
 
@@ -84,17 +90,15 @@
 
 - **Browser/PWA Background Mic Limitation:** Mobile browsers suspend `AudioContext` and mic capture when backgrounded or screen-locked; native wrapper investigation is tracked in `T4.4`.
 - **Unresolved Vendor Decisions:** ADR-005 (LLM), ADR-006 (Routing/Tiles), and ADR-007 (WhatsApp provider) must be resolved before Phases 6, 5, and 7 respectively.
-- **Repository State:** No application code or package manifests exist yet; Phase 1 must initialize them cleanly.
+- **Repository State:** Phase 1 baseline code is in place. `T1.2` live PostGIS container verification is deferred until Docker Desktop is started.
 
 ---
 
 ## 8. Next Actions (Ordered)
 
-1. **`T1.1`:** Initialize Git, `.gitignore`, `.env.example`, and `frontend/` + `backend/` folder structure.
-2. **`T1.2`:** Set up Docker Compose with PostgreSQL + PostGIS and verify spatial extension.
-3. **`T1.3`:** Scaffold FastAPI backend with config validation, structured logging, and `/api/v1/health`.
-4. **`T1.4`:** Scaffold Next.js + TypeScript + PWA shell with `design.md` colour/typography tokens.
-5. **`T1.5`:** Configure CI linting, type-checking, and test runners.
+1. **`T1.2` (Verify):** Start Docker Desktop, run `docker compose up -d`, and verify `SELECT PostGIS_Version();` + `GET /api/v1/health` returns `200 healthy`.
+2. **`T2.1`:** Add Alembic and implement `USERS` + `GUARDIAN_LINKS` database models and initial migration.
+3. **`T2.2`:** Implement `/api/v1/auth/*` registration, login, password hashing, and JWT/refresh token rotation.
 
 ---
 

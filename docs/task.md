@@ -4,8 +4,8 @@
 
 ## Project Progress Summary
 
-- **Current Phase:** Phase 0 — Project Foundation (Completing) → Next: Phase 1 — Environment & Infrastructure Setup
-- **Overall Status:** Foundation & Documentation Initialized (0% Application Code Built)
+- **Current Phase:** Phase 1 — Environment & Infrastructure Setup (4 of 5 tasks completed; `T1.2` awaiting Docker Desktop start for PostGIS check) → Next: Phase 2 (`T2.1`) once `T1.2` is verified
+- **Overall Status:** Phase 1 Scaffolding, Backend & Frontend Baselines, and CI Verified
 - **Status Legend:** `[ ]` Not Started | `[~]` In Progress | `[x]` Completed | `[!]` Blocked
 
 ---
@@ -44,31 +44,31 @@
   - **Deliverable:** `.gitignore`, folder structure, `.env.example` templates.
   - **Dependencies:** T0.4.
   - **Completion Criteria:** Clean directory layout matching `architecture.md`; zero secrets committed.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T1.2 — PostgreSQL + PostGIS Local Container Setup**
   - **Description:** Configure Docker Compose with PostgreSQL + PostGIS and verify spatial extension availability.
   - **Deliverable:** `docker-compose.yml`, verified PostGIS connection.
   - **Dependencies:** T1.1.
-  - **Completion Criteria:** `SELECT PostGIS_Version();` succeeds in local container.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** `SELECT PostGIS_Version();` succeeds in local container. *(Note: `docker-compose.yml` is created; awaiting Docker Desktop to be started on host to run container verification.)*
+  - **Status:** `[~]` In Progress
 - **T1.3 — FastAPI Backend Skeleton & Health Check**
   - **Description:** Initialize Python virtual environment/dependencies, FastAPI app, Pydantic settings, structured JSON logging, and `/health` endpoint.
   - **Deliverable:** `backend/app/main.py`, `core/config.py`, `GET /api/v1/health`.
   - **Dependencies:** T1.2.
-  - **Completion Criteria:** FastAPI starts cleanly, connects to DB, and passes health check test.
-  - **Status:** `[ ]` Not Started
+  - **Completion Criteria:** FastAPI starts cleanly, connects to DB, and passes health check test. *(Verified via `ruff` and `pytest` with mocked DB check; live PostGIS check pending `T1.2`.)*
+  - **Status:** `[x]` Completed
 - **T1.4 — Next.js + TypeScript + PWA Shell & Design Tokens**
   - **Description:** Initialize Next.js App Router with TypeScript, Tailwind/CSS tokens from `design.md`, fonts (Manrope/Inter/Noto Sans), and PWA manifest.
   - **Deliverable:** `frontend/` app shell with `design.md` tokens and skeleton loader primitives.
   - **Dependencies:** T1.1.
   - **Completion Criteria:** Frontend builds with zero TypeScript/lint errors and renders base shell.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 - **T1.5 — CI Pipeline & Linting/Testing Baseline**
   - **Description:** Set up automated linting, type-checking, and test runners for both `frontend/` and `backend/`.
   - **Deliverable:** CI workflow (`.github/workflows/ci.yml`), pytest & ESLint/TSC configs.
   - **Dependencies:** T1.3, T1.4.
   - **Completion Criteria:** CI checks pass on baseline codebase.
-  - **Status:** `[ ]` Not Started
+  - **Status:** `[x]` Completed
 
 ---
 

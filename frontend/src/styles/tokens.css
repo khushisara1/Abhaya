@@ -1,0 +1,55 @@
+/* ABHAYA (SurakshaAI) Design Tokens — docs/design.md */
+
+:root {
+  /* Brand & Surface Tokens */
+  --color-warm-cream: #f5f1e8;
+  --color-muted-beige: #e5e0d5;
+  --color-white: #ffffff;
+  --color-sage-green: #879b83;
+  --color-walnut-brown: #594237;
+  --color-amber-glow: #d99a3d;
+  --color-forest-ink: #26332d;
+
+  /* Extended Neutral, Text & Border Tokens */
+  --color-forest-ink-muted: #4a5952;
+  --color-stone-border: #d2ccc0;
+  --color-sand-divider: #e8e3d9;
+  --color-sage-tint: #edf2ec;
+
+  /* Semantic Colours */
+  --color-success: #2e7d4f;
+  --color-warning: #b86e00;
+  --color-error: #b3261e;
+  --color-info: #2b5b84;
+  --color-emergency: #c62828;
+
+  /* Typography */
+  --font-heading: var(--font-manrope), "Noto Sans", system-ui, sans-serif;
+  --font-body: var(--font-inter), "Noto Sans", system-ui, sans-serif;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-modal: 16px;
+}
+
+@keyframes abhaya-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.abhaya-skeleton {
+  background-color: var(--color-muted-beige);
+  border-radius: var(--radius-control);
+  animation: abhaya-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abhaya-skeleton {
+    animation: none;
+  }
+}

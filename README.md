@@ -64,9 +64,19 @@ ABHAYA/
 
 ## Current Project Status
 
-- **Stage:** Phase 0 (Project Foundation & Documentation Initialization) — **Completed**
-- **Next Phase:** Phase 1 — Environment & Infrastructure Setup (`T1.1`–`T1.5` in [`docs/task.md`](./docs/task.md))
+- **Stage:** Phase 1 — Environment & Infrastructure Setup (`T1.1`, `T1.3`, `T1.4`, `T1.5` completed; `T1.2` awaiting Docker Desktop start for live PostGIS verification)
+- **Next Phase:** Phase 2 — Authentication & User Management (`T2.1`–`T2.4` in [`docs/task.md`](./docs/task.md))
 
 ## Development Setup Status
 
-Application code, package manifests (`package.json`, `pyproject.toml`), and container configurations have **not** been created yet. Setup and run commands will be documented here once Phase 1 (`T1.1`–`T1.5`) is implemented and verified.
+1. **Database (PostgreSQL + PostGIS):** Start Docker Desktop, copy `.env.example` to `.env` if customizing credentials, and run `docker compose up -d`.
+2. **Backend (FastAPI):**
+   - `cd backend`
+   - Activate `backend/.venv` (or create a venv and `pip install -r requirements.txt`)
+   - Copy `backend/.env.example` to `backend/.env`
+   - Run `uvicorn app.main:app --reload`
+3. **Frontend (Next.js PWA):**
+   - `cd frontend`
+   - `npm install`
+   - Copy `frontend/.env.example` to `frontend/.env.local`
+   - Run `npm run dev`
