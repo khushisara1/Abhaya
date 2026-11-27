@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
 import type { HotspotMarker, MapRouteLine } from "@/features/safe-map/SafeMapView";
@@ -138,38 +139,44 @@ export default function SafeMapPage() {
   }));
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
       <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 space-y-6">
-        <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
-          <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
-            Unsafe Hotspot &amp; Safe-Route Map
-          </h1>
-          <p className="mt-1 text-sm text-[var(--color-forest-ink-muted)]">
-            Compare walking route options scored against anonymized community risk reports.
-          </p>
+        <section className="abhaya-card rounded-2xl p-6 sm:p-8">
+          <div className="flex items-center gap-3 border-b pb-4" style={{ borderColor: "var(--color-sand-divider)" }}>
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-xl"
+              style={{ background: "var(--color-success-tint)", color: "var(--color-success)" }}
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+              </svg>
+            </span>
+            <div>
+              <h1 className="text-2xl font-extrabold text-[var(--color-forest-ink)]">
+                Unsafe Hotspot &amp; Safe-Route Map
+              </h1>
+              <p className="text-xs text-[var(--color-forest-ink-muted)]">
+                Compare walking route options scored against anonymized community risk reports.
+              </p>
+            </div>
+          </div>
 
           {error && (
-            <div
-              role="alert"
-              className="mt-4 rounded-lg border border-[var(--color-error)] bg-[#fdf3f2] px-4 py-3 text-sm text-[var(--color-error)]"
-            >
+            <div role="alert" className="alert-error mt-4">
               {error}
             </div>
           )}
           {notice && (
-            <div
-              role="status"
-              className="mt-4 rounded-lg border border-[var(--color-success)] bg-[var(--color-sage-tint)] px-4 py-3 text-sm text-[var(--color-forest-ink)]"
-            >
+            <div role="status" className="alert-success mt-4">
               {notice}
             </div>
           )}
 
-          <form onSubmit={handlePlanRoute} className="mt-5 grid gap-3 sm:grid-cols-5 sm:items-end">
+          <form onSubmit={handlePlanRoute} className="mt-6 grid gap-3 sm:grid-cols-5 sm:items-end">
             <div>
-              <label htmlFor="o-lat" className="block text-xs font-medium text-[var(--color-forest-ink)]">
-                Origin Lat
+              <label htmlFor="o-lat" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
+                Origin Latitude
               </label>
               <input
                 id="o-lat"
@@ -178,12 +185,12 @@ export default function SafeMapPage() {
                 required
                 value={originLat}
                 onChange={(e) => setOriginLat(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg px-3 py-2 text-sm border border-[var(--color-stone-border)]"
               />
             </div>
             <div>
-              <label htmlFor="o-lng" className="block text-xs font-medium text-[var(--color-forest-ink)]">
-                Origin Lng
+              <label htmlFor="o-lng" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
+                Origin Longitude
               </label>
               <input
                 id="o-lng"
@@ -192,12 +199,12 @@ export default function SafeMapPage() {
                 required
                 value={originLng}
                 onChange={(e) => setOriginLng(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg px-3 py-2 text-sm border border-[var(--color-stone-border)]"
               />
             </div>
             <div>
-              <label htmlFor="d-lat" className="block text-xs font-medium text-[var(--color-forest-ink)]">
-                Dest Lat
+              <label htmlFor="d-lat" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
+                Destination Latitude
               </label>
               <input
                 id="d-lat"
@@ -206,12 +213,12 @@ export default function SafeMapPage() {
                 required
                 value={destLat}
                 onChange={(e) => setDestLat(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg px-3 py-2 text-sm border border-[var(--color-stone-border)]"
               />
             </div>
             <div>
-              <label htmlFor="d-lng" className="block text-xs font-medium text-[var(--color-forest-ink)]">
-                Dest Lng
+              <label htmlFor="d-lng" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
+                Destination Longitude
               </label>
               <input
                 id="d-lng"
@@ -220,19 +227,19 @@ export default function SafeMapPage() {
                 required
                 value={destLng}
                 onChange={(e) => setDestLng(e.target.value)}
-                className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg px-3 py-2 text-sm border border-[var(--color-stone-border)]"
               />
             </div>
             <button
               type="submit"
               disabled={loadingRoutes}
-              className="min-h-[44px] rounded-lg bg-[var(--color-amber-glow)] px-4 py-2 text-sm font-semibold text-[var(--color-forest-ink)] disabled:opacity-60"
+              className="btn btn-amber min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider"
             >
-              {loadingRoutes ? "Scoring..." : "Find Safe Routes"}
+              {loadingRoutes ? "Scoring routes..." : "Find Safe Routes"}
             </button>
           </form>
 
-          <div className="mt-5">
+          <div className="mt-6 rounded-2xl overflow-hidden border border-[var(--color-stone-border)] shadow-xs">
             <SafeMapView
               center={[Number(originLat) || 28.6139, Number(originLng) || 77.209]}
               hotspots={hotspots}
@@ -242,54 +249,79 @@ export default function SafeMapPage() {
           </div>
 
           {coverageNote && (
-            <p className="mt-3 text-xs text-[var(--color-forest-ink-muted)]">{coverageNote}</p>
+            <p className="mt-3 text-xs text-[var(--color-forest-ink-muted)] italic">
+              Coverage note: {coverageNote}
+            </p>
           )}
 
           {routes.length > 0 && (
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {routes.map((route) => (
-                <button
-                  key={route.route_index}
-                  type="button"
-                  onClick={() => setSelectedRouteIndex(route.route_index)}
-                  className={`rounded-xl border p-4 text-left ${
-                    selectedRouteIndex === route.route_index
-                      ? "border-[var(--color-walnut-brown)] bg-[var(--color-sage-tint)]"
-                      : "border-[var(--color-stone-border)] bg-[var(--color-white)]"
-                  }`}
-                >
-                  <p className="text-sm font-bold text-[var(--color-forest-ink)]">
-                    Route #{route.route_index + 1} • {route.risk_level.replace("_", " ").toUpperCase()}
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
-                    {(route.distance_m / 1000).toFixed(2)} km • {Math.round(route.duration_s / 60)} min
-                    • {route.nearby_incidents_count} nearby incident(s)
-                  </p>
-                </button>
-              ))}
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              {routes.map((route) => {
+                const isSelected = selectedRouteIndex === route.route_index;
+                const isLowRisk = route.risk_level.toLowerCase().includes("low");
+                return (
+                  <button
+                    key={route.route_index}
+                    type="button"
+                    onClick={() => setSelectedRouteIndex(route.route_index)}
+                    className={`rounded-xl border p-4 text-left transition-all ${
+                      isSelected
+                        ? "border-[var(--color-sage-green-dark)] bg-[var(--color-sage-tint)] shadow-sm"
+                        : "border-[var(--color-stone-border)] bg-[var(--color-white)] hover:border-[var(--color-stone-border)]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-bold text-[var(--color-forest-ink)]">
+                        Route #{route.route_index + 1}
+                      </p>
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase"
+                        style={{
+                          background: isLowRisk ? "var(--color-success-tint)" : "var(--color-warning-tint)",
+                          color: isLowRisk ? "var(--color-success)" : "var(--color-warning)",
+                        }}
+                      >
+                        {route.risk_level.replace("_", " ")}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-[var(--color-forest-ink-muted)]">
+                      {(route.distance_m / 1000).toFixed(2)} km • ~{Math.round(route.duration_s / 60)} min
+                    </p>
+                    <p className="mt-1 text-[11px] text-[var(--color-forest-ink-muted)]">
+                      {route.nearby_incidents_count} nearby incident report(s)
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
 
-        <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
-          <h2 className="text-lg font-semibold text-[var(--color-forest-ink)]">
-            Report an Unsafe Location (at Origin Pin)
-          </h2>
+        <section className="abhaya-card rounded-2xl p-6">
+          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: "var(--color-sand-divider)" }}>
+            <h2 className="text-lg font-bold text-[var(--color-forest-ink)]">
+              Report an Unsafe Area (at Origin Pin)
+            </h2>
+            <span className="text-xs text-[var(--color-forest-ink-muted)]">
+              Crowdsourced hazard intel
+            </span>
+          </div>
+
           {!user ? (
-            <p className="mt-2 text-sm text-[var(--color-forest-ink-muted)]">
-              Sign in to submit community safety reports.
+            <p className="mt-4 text-sm text-[var(--color-forest-ink-muted)]">
+              Please sign in to submit anonymous community safety and hazard reports.
             </p>
           ) : (
-            <form onSubmit={handleReportIncident} className="mt-4 grid gap-3 sm:grid-cols-4 sm:items-end">
+            <form onSubmit={handleReportIncident} className="mt-5 grid gap-3 sm:grid-cols-4 sm:items-end">
               <div>
-                <label htmlFor="inc-cat" className="block text-xs font-medium text-[var(--color-forest-ink)]">
+                <label htmlFor="inc-cat" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
                   Category
                 </label>
                 <select
                   id="inc-cat"
                   value={incCategory}
                   onChange={(e) => setIncCategory(e.target.value)}
-                  className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] bg-white px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] bg-white px-3 text-sm"
                 >
                   <option value="poor_lighting">Poor Lighting</option>
                   <option value="harassment">Harassment</option>
@@ -300,39 +332,40 @@ export default function SafeMapPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="inc-sev" className="block text-xs font-medium text-[var(--color-forest-ink)]">
-                  Severity (1–5)
+                <label htmlFor="inc-sev" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
+                  Severity (1 = Minor, 5 = Critical)
                 </label>
                 <select
                   id="inc-sev"
                   value={incSeverity}
                   onChange={(e) => setIncSeverity(Number(e.target.value))}
-                  className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] bg-white px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] bg-white px-3 text-sm"
                 >
                   {[1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {n} {n === 1 ? "(Low)" : n === 5 ? "(Severe)" : ""}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="inc-desc" className="block text-xs font-medium text-[var(--color-forest-ink)]">
+                <label htmlFor="inc-desc" className="block text-xs font-bold mb-1 text-[var(--color-forest-ink)]">
                   Description (optional)
                 </label>
                 <input
                   id="inc-desc"
                   type="text"
                   maxLength={500}
+                  placeholder="e.g., Streetlights broken along walkway"
                   value={incDescription}
                   onChange={(e) => setIncDescription(e.target.value)}
-                  className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submittingIncident}
-                className="min-h-[44px] rounded-lg bg-[var(--color-sage-green)] px-4 py-2 text-sm font-semibold text-[var(--color-forest-ink)] disabled:opacity-60"
+                className="btn btn-primary min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider"
               >
                 {submittingIncident ? "Submitting..." : "Submit Report"}
               </button>
@@ -340,6 +373,7 @@ export default function SafeMapPage() {
           )}
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

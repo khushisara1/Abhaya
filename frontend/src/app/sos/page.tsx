@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
 import {
@@ -93,7 +94,6 @@ export default function SOSPage() {
     return () => window.removeEventListener("online", handleOnline);
   }, [accessToken, loadSOSData]);
 
-  // Continuous live location broadcasting while SOS is ACTIVE
   useEffect(() => {
     if (!accessToken || !activeSOS || activeSOS.status !== "ACTIVE") return;
     const interval = window.setInterval(async () => {
@@ -202,158 +202,196 @@ export default function SOSPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
-      <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
-        {authLoading ? (
-          <div className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 space-y-4">
-            <Skeleton className="h-8 w-52" label="Loading SOS controls" />
-            <Skeleton className="h-28 w-full" label="Loading SOS status" />
-          </div>
-        ) : !user ? (
-          <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 sm:p-8">
-            <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">Live SOS &amp; Tracker</h1>
-            <p className="mt-2 text-sm text-[var(--color-forest-ink-muted)]">
-              Sign in to activate SOS alerts and broadcast live location to your trusted guardians.
-            </p>
-            <div className="mt-5 flex gap-3">
-              <Link
-                href="/login"
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--color-sage-green)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)]"
-              >
-                Sign in
-              </Link>
+      <main id="main-content" className="flex-1 px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-2xl">
+          {authLoading ? (
+            <div className="abhaya-card rounded-2xl p-6 space-y-4">
+              <Skeleton className="h-8 w-52" label="Loading SOS controls" />
+              <Skeleton className="h-28 w-full" label="Loading SOS status" />
             </div>
-          </section>
-        ) : (
-          <div className="space-y-6">
-            <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
-                  Live SOS &amp; Distress Tracker
-                </h1>
-                {queuedCount > 0 && (
-                  <span className="rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-semibold text-[var(--color-warning)]">
-                    {queuedCount} offline update(s) queued
-                  </span>
-                )}
+          ) : !user ? (
+            <section className="abhaya-card rounded-2xl p-8 text-center">
+              <div
+                className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full"
+                style={{ background: "var(--color-emergency-tint)" }}
+              >
+                <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="var(--color-emergency)" strokeWidth={1.75} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
               </div>
-
-              {error && (
-                <div
-                  role="alert"
-                  className="mt-4 rounded-lg border border-[var(--color-error)] bg-[#fdf3f2] px-4 py-3 text-sm text-[var(--color-error)]"
-                >
-                  {error}
-                </div>
-              )}
-              {notice && (
-                <div
-                  role="status"
-                  className="mt-4 rounded-lg border border-[var(--color-success)] bg-[var(--color-sage-tint)] px-4 py-3 text-sm text-[var(--color-forest-ink)]"
-                >
-                  {notice}
-                </div>
-              )}
-
-              {loading && !activeSOS ? (
-                <div className="mt-6">
-                  <Skeleton className="h-24 w-full" label="Checking active SOS" />
-                </div>
-              ) : activeSOS ? (
-                <div className="mt-6 rounded-xl border-2 border-[var(--color-emergency)] bg-[#fdf3f2] p-5">
-                  <p className="text-sm font-bold uppercase tracking-wide text-[var(--color-emergency)]">
-                    SOS Active — Broadcasting Live Location
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-forest-ink)]">
-                    Started at {new Date(activeSOS.started_at).toLocaleString()}
-                    {activeSOS.battery_level !== null ? ` • Battery: ${activeSOS.battery_level}%` : ""}
-                  </p>
-                  {activeSOS.latest_location && (
-                    <p className="mt-1 text-xs text-[var(--color-forest-ink-muted)]">
-                      Last coordinates: {activeSOS.latest_location.latitude.toFixed(5)},{" "}
-                      {activeSOS.latest_location.longitude.toFixed(5)}
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => void handleCancelSOS()}
-                    className="mt-4 min-h-[44px] rounded-lg bg-[var(--color-forest-ink)] px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-                  >
-                    {submitting ? "Cancelling..." : "I am Safe — Cancel SOS"}
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-6 space-y-4">
-                  <div>
-                    <label
-                      htmlFor="sos-notes"
-                      className="block text-sm font-medium text-[var(--color-forest-ink)]"
+              <h1 className="text-2xl font-extrabold" style={{ color: "var(--color-forest-ink)" }}>Live SOS & Tracker</h1>
+              <p className="mt-2 text-sm" style={{ color: "var(--color-forest-ink-muted)" }}>
+                Sign in to activate SOS alerts and broadcast live location to your trusted guardians.
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                <Link href="/login" className="btn btn-primary px-6">Sign in</Link>
+                <Link href="/register" className="btn btn-outline px-6">Create account</Link>
+              </div>
+            </section>
+          ) : (
+            <div className="space-y-5">
+              {/* SOS control card */}
+              <section
+                className="rounded-2xl p-6 sm:p-8"
+                style={{
+                  background: activeSOS ? "var(--color-emergency-tint)" : "var(--color-white)",
+                  border: activeSOS ? "2px solid var(--color-emergency)" : "1px solid var(--color-stone-border)",
+                  boxShadow: activeSOS ? "var(--shadow-emergency), var(--shadow-md)" : "var(--shadow-sm)",
+                  transition: "all 0.3s ease",
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h1 className="text-2xl font-extrabold" style={{ color: "var(--color-forest-ink)" }}>
+                    Live SOS &amp; Distress Tracker
+                  </h1>
+                  {queuedCount > 0 && (
+                    <span
+                      className="rounded-full px-3 py-1 text-xs font-bold"
+                      style={{ background: "var(--color-warning-tint)", color: "var(--color-warning)" }}
                     >
-                      Optional context note for guardians
-                    </label>
-                    <input
-                      id="sos-notes"
-                      type="text"
-                      maxLength={500}
-                      placeholder="e.g., Taking auto near Sector 14"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 py-2 text-base text-[var(--color-forest-ink)]"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => void handleTriggerSOS()}
-                    className="min-h-[52px] w-full rounded-xl bg-[var(--color-emergency)] px-6 py-3 text-base font-bold text-white hover:opacity-95 disabled:opacity-60 sm:w-auto"
-                  >
-                    {submitting ? "Activating SOS..." : "Activate Emergency SOS"}
-                  </button>
+                      {queuedCount} offline update(s) queued
+                    </span>
+                  )}
                 </div>
-              )}
-            </section>
 
-            <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
-              <h2 className="text-lg font-semibold text-[var(--color-forest-ink)]">
-                Emergency Event History
-              </h2>
-              {loading && history.length === 0 ? (
-                <div className="mt-4 space-y-2">
-                  <Skeleton className="h-12 w-full" label="Loading SOS history" />
-                  <Skeleton className="h-12 w-full" label="Loading SOS history" />
-                </div>
-              ) : history.length > 0 ? (
-                <ul className="mt-4 divide-y divide-[var(--color-sand-divider)]">
-                  {history.map((ev) => (
-                    <li key={ev.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                      <div>
-                        <p className="text-sm font-semibold text-[var(--color-forest-ink)]">
-                          {ev.trigger_type} SOS • {ev.status}
-                        </p>
-                        <p className="text-xs text-[var(--color-forest-ink-muted)]">
-                          {new Date(ev.started_at).toLocaleString()}
-                          {ev.notes ? ` — ${ev.notes}` : ""}
-                        </p>
-                      </div>
-                      {ev.battery_level !== null && (
-                        <span className="text-xs font-medium text-[var(--color-forest-ink-muted)]">
-                          Battery {ev.battery_level}%
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-sm text-[var(--color-forest-ink-muted)]">
-                  No emergency events recorded.
-                </p>
-              )}
-            </section>
-          </div>
-        )}
+                {error && <div role="alert" className="alert-error mt-4">{error}</div>}
+                {notice && <div role="status" className="alert-success mt-4">{notice}</div>}
+
+                {loading && !activeSOS ? (
+                  <div className="mt-6"><Skeleton className="h-24 w-full" label="Checking active SOS" /></div>
+                ) : activeSOS ? (
+                  <div className="mt-6">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="h-3 w-3 rounded-full abhaya-sos-ring"
+                        style={{ background: "var(--color-emergency)" }}
+                      />
+                      <p className="text-sm font-extrabold uppercase tracking-wide" style={{ color: "var(--color-emergency)" }}>
+                        SOS Active â€” Broadcasting Live Location
+                      </p>
+                    </div>
+                    <p className="mt-2 text-sm" style={{ color: "var(--color-forest-ink)" }}>
+                      Started at {new Date(activeSOS.started_at).toLocaleString()}
+                      {activeSOS.battery_level !== null ? ` Â· Battery: ${activeSOS.battery_level}%` : ""}
+                    </p>
+                    {activeSOS.latest_location && (
+                      <p className="mt-1 text-xs" style={{ color: "var(--color-forest-ink-muted)" }}>
+                        Last coordinates: {activeSOS.latest_location.latitude.toFixed(5)},{" "}
+                        {activeSOS.latest_location.longitude.toFixed(5)}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => void handleCancelSOS()}
+                      className="btn mt-6 px-7 py-3"
+                      style={{
+                        background: "var(--color-forest-ink)",
+                        color: "white",
+                        minHeight: "52px",
+                        fontSize: "1rem",
+                      }}
+                    >
+                      {submitting ? "Cancellingâ€¦" : "âœ“ I am Safe â€” Cancel SOS"}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-6 space-y-4">
+                    <div>
+                      <label
+                        htmlFor="sos-notes"
+                        className="block text-sm font-semibold mb-1.5"
+                        style={{ color: "var(--color-forest-ink)" }}
+                      >
+                        Optional context note for guardians
+                      </label>
+                      <input
+                        id="sos-notes"
+                        type="text"
+                        maxLength={500}
+                        placeholder="e.g., Taking auto near Sector 14"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
+                        style={{ border: "1px solid var(--color-stone-border)" }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => void handleTriggerSOS()}
+                      className="btn btn-emergency w-full sm:w-auto px-10 py-4"
+                      style={{ minHeight: "56px", fontSize: "1.0625rem", borderRadius: "14px" }}
+                    >
+                      {submitting ? "Activating SOSâ€¦" : "âš¡ Activate Emergency SOS"}
+                    </button>
+                    <p className="text-xs" style={{ color: "var(--color-forest-ink-muted)" }}>
+                      Tapping this button sends a real SOS alert to your accepted guardians. For
+                      immediate life-threatening emergencies, call{" "}
+                      <strong style={{ color: "var(--color-forest-ink)" }}>112</strong>.
+                    </p>
+                  </div>
+                )}
+              </section>
+
+              {/* History */}
+              <section className="abhaya-card rounded-2xl p-6">
+                <h2 className="text-lg font-bold" style={{ color: "var(--color-forest-ink)" }}>
+                  Emergency Event History
+                </h2>
+                {loading && history.length === 0 ? (
+                  <div className="mt-4 space-y-2">
+                    <Skeleton className="h-12 w-full" label="Loading SOS history" />
+                    <Skeleton className="h-12 w-full" label="Loading SOS history" />
+                  </div>
+                ) : history.length > 0 ? (
+                  <ul className="mt-4 divide-y" style={{ borderColor: "var(--color-sand-divider)" }}>
+                    {history.map((ev) => (
+                      <li key={ev.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
+                        <div>
+                          <p className="text-sm font-semibold" style={{ color: "var(--color-forest-ink)" }}>
+                            {ev.trigger_type} SOS
+                            <span
+                              className="ml-2 rounded-full px-2 py-0.5 text-[0.65rem] font-bold uppercase"
+                              style={{
+                                background: ev.status === "ACTIVE" ? "var(--color-emergency-tint)" : "var(--color-sage-tint)",
+                                color: ev.status === "ACTIVE" ? "var(--color-emergency)" : "var(--color-success)",
+                              }}
+                            >
+                              {ev.status}
+                            </span>
+                          </p>
+                          <p className="mt-0.5 text-xs" style={{ color: "var(--color-forest-ink-muted)" }}>
+                            {new Date(ev.started_at).toLocaleString()}
+                            {ev.notes ? ` â€” ${ev.notes}` : ""}
+                          </p>
+                        </div>
+                        {ev.battery_level !== null && (
+                          <span className="text-xs font-medium" style={{ color: "var(--color-forest-ink-muted)" }}>
+                            ðŸ”‹ {ev.battery_level}%
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="mt-6 flex flex-col items-center gap-2 py-4 text-center">
+                    <svg className="h-10 w-10 opacity-30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                    <p className="text-sm" style={{ color: "var(--color-forest-ink-muted)" }}>
+                      No emergency events recorded. Stay safe.
+                    </p>
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+        </div>
       </main>
+      <Footer />
     </div>
   );
 }

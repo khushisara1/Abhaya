@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
 import {
@@ -131,7 +132,7 @@ export default function AcousticDetectorPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
       <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         {authLoading ? (
@@ -343,6 +344,7 @@ export default function AcousticDetectorPage() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

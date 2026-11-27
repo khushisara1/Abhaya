@@ -1,33 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Noto_Sans } from "next/font/google";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import "./globals.css";
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const notoSans = Noto_Sans({
-  subsets: ["latin", "devanagari"],
-  weight: ["400", "500", "600"],
-  variable: "--font-noto-sans",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "ABHAYA — SurakshaAI",
+  title: "ABHAYA — Personal safety, one step ahead",
   description:
-    "AI-Powered Safety & Threat Intelligence Platform. Safety Shouldn't Require Unlocking Your Phone.",
+    "AI-Powered Personal Safety Platform. Safety shouldn't need a free hand.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon.svg",
@@ -35,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#879B83",
+  themeColor: "#203328",
   width: "device-width",
   initialScale: 1,
 };
@@ -46,10 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${manrope.variable} ${inter.variable} ${notoSans.variable}`}
-    >
+    <html lang="en">
       <body className="min-h-screen overflow-x-hidden antialiased">
         <a
           href="#main-content"

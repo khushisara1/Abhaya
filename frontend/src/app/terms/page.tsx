@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
       <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
-        <article className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 sm:p-8 space-y-4">
+        <article className="abhaya-card rounded-2xl p-6 sm:p-8 space-y-4">
           <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
             Terms &amp; Safety Disclaimers
           </h1>
@@ -46,6 +47,7 @@ export default function TermsPage() {
           </div>
         </article>
       </main>
+      <Footer />
     </div>
   );
 }

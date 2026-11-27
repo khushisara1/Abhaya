@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
 import { ApiError, apiRequest } from "@/services/api";
@@ -112,32 +113,40 @@ export default function GuardiansPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
       <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         {authLoading ? (
-          <div className="space-y-4 rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
+          <div className="space-y-4 rounded-2xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 shadow-sm">
             <Skeleton className="h-7 w-48" label="Loading guardians header" />
             <Skeleton className="h-24 w-full" label="Loading guardians list" />
           </div>
         ) : !user ? (
-          <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 sm:p-8">
-            <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
-              Trusted Guardians
+          <section className="abhaya-card rounded-2xl p-8 text-center sm:p-10">
+            <div
+              className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
+              style={{ background: "var(--color-sage-tint)", color: "var(--color-sage-green)" }}
+            >
+              <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+              </svg>
+            </div>
+            <h1 className="text-2xl font-extrabold text-[var(--color-forest-ink)]">
+              Trusted Guardians Network
             </h1>
-            <p className="mt-2 text-sm text-[var(--color-forest-ink-muted)]">
-              Sign in to invite trusted contacts or respond to guardian invitations.
+            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-forest-ink-muted)]">
+              Sign in to invite trusted contacts or respond to guardian invitations to build your safety circle.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
                 href="/login"
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--color-sage-green)] px-4 py-2 text-sm font-semibold text-[var(--color-forest-ink)]"
+                className="btn btn-primary px-6"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--color-stone-border)] px-4 py-2 text-sm font-semibold text-[var(--color-forest-ink)]"
+                className="btn btn-outline px-6"
               >
                 Create account
               </Link>
@@ -145,37 +154,42 @@ export default function GuardiansPage() {
           </section>
         ) : (
           <div className="space-y-6">
-            <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
-              <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
-                Trusted Guardians
-              </h1>
-              <p className="mt-1 text-sm text-[var(--color-forest-ink-muted)]">
-                Invite people you trust to receive SOS alerts and view your live location during an
-                active emergency.
-              </p>
+            <section className="abhaya-card rounded-2xl p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <span
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-sage-green)]"
+                  style={{ background: "var(--color-sage-tint)" }}
+                >
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.765z" />
+                  </svg>
+                </span>
+                <div>
+                  <h1 className="text-2xl font-extrabold text-[var(--color-forest-ink)]">
+                    Invite a Trusted Guardian
+                  </h1>
+                  <p className="text-xs text-[var(--color-forest-ink-muted)]">
+                    They will receive SOS notifications and your live coordinates during an active emergency.
+                  </p>
+                </div>
+              </div>
 
               {error && (
-                <div
-                  role="alert"
-                  className="mt-4 rounded-lg border border-[var(--color-error)] bg-[#fdf3f2] px-4 py-3 text-sm text-[var(--color-error)]"
-                >
+                <div role="alert" className="alert-error mt-4">
                   {error}
                 </div>
               )}
               {notice && (
-                <div
-                  role="status"
-                  className="mt-4 rounded-lg border border-[var(--color-success)] bg-[var(--color-sage-tint)] px-4 py-3 text-sm text-[var(--color-forest-ink)]"
-                >
+                <div role="status" className="alert-success mt-4">
                   {notice}
                 </div>
               )}
 
-              <form onSubmit={handleInvite} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+              <form onSubmit={handleInvite} className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1">
                   <label
                     htmlFor="invite-email"
-                    className="block text-sm font-medium text-[var(--color-forest-ink)]"
+                    className="block text-sm font-semibold mb-1 text-[var(--color-forest-ink)]"
                   >
                     Guardian&apos;s registered email
                   </label>
@@ -186,30 +200,36 @@ export default function GuardiansPage() {
                     placeholder="guardian@example.com"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    className="mt-1 w-full min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 py-2 text-base text-[var(--color-forest-ink)]"
+                    className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
+                    style={{ border: "1px solid var(--color-stone-border)" }}
                   />
                 </div>
-                <label className="flex min-h-[44px] items-center gap-2 text-sm text-[var(--color-forest-ink)]">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-medium text-[var(--color-forest-ink)]">
                   <input
                     type="checkbox"
                     checked={canViewLocation}
                     onChange={(e) => setCanViewLocation(e.target.checked)}
-                    className="h-4 w-4"
+                    className="h-4 w-4 rounded text-[var(--color-sage-green)]"
                   />
                   Allow live location
                 </label>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] rounded-lg bg-[var(--color-amber-glow)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)] hover:opacity-90 disabled:opacity-60"
+                  className="btn btn-amber min-h-[44px] px-5 text-sm"
                 >
                   {submitting ? "Sending..." : "Invite guardian"}
                 </button>
               </form>
             </section>
 
-            <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
-              <h2 className="text-lg font-semibold text-[var(--color-forest-ink)]">My Guardians</h2>
+            <section className="abhaya-card rounded-2xl p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-[var(--color-forest-ink)]">My Guardians</h2>
+                <span className="text-xs text-[var(--color-forest-ink-muted)] font-medium">
+                  {data?.my_guardians.length ?? 0} connected
+                </span>
+              </div>
               {loading && !data ? (
                 <div className="mt-4 space-y-3">
                   <Skeleton className="h-14 w-full" label="Loading my guardians" />
@@ -220,28 +240,39 @@ export default function GuardiansPage() {
                   {data.my_guardians.map((link) => (
                     <li
                       key={link.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                      className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                     >
-                      <div>
-                        <p className="font-semibold text-[var(--color-forest-ink)]">
-                          {link.guardian_user?.full_name ?? "Guardian"}
-                        </p>
-                        <p className="text-xs text-[var(--color-forest-ink-muted)]">
-                          {link.guardian_user?.email} • Status: {link.status}
-                        </p>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold"
+                          style={{ background: "var(--color-sage-tint)", color: "var(--color-sage-green-dark)" }}
+                        >
+                          {(link.guardian_user?.full_name ?? "G").charAt(0).toUpperCase()}
+                        </span>
+                        <div>
+                          <p className="font-semibold text-sm text-[var(--color-forest-ink)]">
+                            {link.guardian_user?.full_name ?? "Guardian"}
+                          </p>
+                          <p className="text-xs text-[var(--color-forest-ink-muted)]">
+                            {link.guardian_user?.email} • Status:{" "}
+                            <span className="font-semibold uppercase text-[10px]">
+                              {link.status}
+                            </span>
+                          </p>
+                        </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => void handleToggleLocation(link)}
-                          className="min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 py-2 text-xs font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--color-muted-beige)]"
+                          className="btn btn-outline min-h-[38px] px-3 py-1.5 text-xs font-semibold"
                         >
-                          {link.can_view_live_location ? "Live Location: On" : "Live Location: Off"}
+                          {link.can_view_live_location ? "📍 Location: On" : "Location: Off"}
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleRemove(link.id)}
-                          className="min-h-[44px] rounded-lg border border-[var(--color-error)] px-3 py-2 text-xs font-semibold text-[var(--color-error)] hover:bg-[#fdf3f2]"
+                          className="btn min-h-[38px] rounded-lg border border-[var(--color-error)] px-3 py-1.5 text-xs font-semibold text-[var(--color-error)] hover:bg-[#fdf3f2]"
                         >
                           Remove
                         </button>
@@ -250,16 +281,21 @@ export default function GuardiansPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-[var(--color-forest-ink-muted)]">
-                  You have not added any trusted guardians yet.
+                <p className="mt-4 text-sm text-[var(--color-forest-ink-muted)]">
+                  You have not added any trusted guardians yet. Add your trusted contacts above.
                 </p>
               )}
             </section>
 
-            <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6">
-              <h2 className="text-lg font-semibold text-[var(--color-forest-ink)]">
-                People You Protect
-              </h2>
+            <section className="abhaya-card rounded-2xl p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-[var(--color-forest-ink)]">
+                  People You Protect
+                </h2>
+                <span className="text-xs text-[var(--color-forest-ink-muted)] font-medium">
+                  {data?.protecting_users.length ?? 0} protecting
+                </span>
+              </div>
               {loading && !data ? (
                 <div className="mt-4">
                   <Skeleton className="h-14 w-full" label="Loading protected users" />
@@ -269,22 +305,33 @@ export default function GuardiansPage() {
                   {data.protecting_users.map((link) => (
                     <li
                       key={link.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                      className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                     >
-                      <div>
-                        <p className="font-semibold text-[var(--color-forest-ink)]">
-                          {link.user?.full_name ?? "User"}
-                        </p>
-                        <p className="text-xs text-[var(--color-forest-ink-muted)]">
-                          {link.user?.email} • Status: {link.status}
-                        </p>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold"
+                          style={{ background: "var(--color-warning-tint)", color: "var(--color-warning)" }}
+                        >
+                          {(link.user?.full_name ?? "U").charAt(0).toUpperCase()}
+                        </span>
+                        <div>
+                          <p className="font-semibold text-sm text-[var(--color-forest-ink)]">
+                            {link.user?.full_name ?? "User"}
+                          </p>
+                          <p className="text-xs text-[var(--color-forest-ink-muted)]">
+                            {link.user?.email} • Status:{" "}
+                            <span className="font-semibold uppercase text-[10px]">
+                              {link.status}
+                            </span>
+                          </p>
+                        </div>
                       </div>
                       <div className="flex items-center gap-2">
                         {link.status === "PENDING" && (
                           <button
                             type="button"
                             onClick={() => void handleAccept(link.id)}
-                            className="min-h-[44px] rounded-lg bg-[var(--color-sage-green)] px-4 py-2 text-xs font-semibold text-[var(--color-forest-ink)]"
+                            className="btn btn-primary min-h-[38px] px-3.5 py-1.5 text-xs font-semibold"
                           >
                             Accept
                           </button>
@@ -292,7 +339,7 @@ export default function GuardiansPage() {
                         <button
                           type="button"
                           onClick={() => void handleRemove(link.id)}
-                          className="min-h-[44px] rounded-lg border border-[var(--color-stone-border)] px-3 py-2 text-xs font-semibold text-[var(--color-forest-ink)]"
+                          className="btn btn-outline min-h-[38px] px-3 py-1.5 text-xs font-semibold"
                         >
                           Leave
                         </button>
@@ -301,14 +348,15 @@ export default function GuardiansPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-[var(--color-forest-ink-muted)]">
-                  No incoming guardian invitations or active links.
+                <p className="mt-4 text-sm text-[var(--color-forest-ink-muted)]">
+                  No incoming guardian invitations or active protector links.
                 </p>
               )}
             </section>
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

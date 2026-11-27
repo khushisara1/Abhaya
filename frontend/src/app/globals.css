@@ -1,8 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@400..700&family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;1,14..32,400&family=Manrope:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/design-studio.css";
 
-html,
-body {
+/* ── Box Model ──────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html, body {
   overflow-x: hidden;
 }
 
@@ -10,14 +21,189 @@ body {
   background-color: var(--color-warm-cream);
   color: var(--color-forest-ink);
   font-family: var(--font-body);
-  line-height: 1.5;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  line-height: 1.25;
 }
 
+/* ── Focus ──────────────────────────────────────────── */
 :focus-visible {
   outline: 2px solid var(--color-walnut-brown);
-  outline-offset: 2px;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Links ──────────────────────────────────────────── */
+a {
+  color: inherit;
+  text-decoration-skip-ink: auto;
+}
+
+/* ── Inputs & Selects base ──────────────────────────── */
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-forest-ink);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-stone-border);
+  border-radius: var(--radius-control);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-sage-green);
+  box-shadow: 0 0 0 3px rgb(110 143 106 / 0.18);
+}
+
+/* ── Reduced Motion ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Page section helpers ───────────────────────────── */
+.section-container {
+  width: 100%;
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .section-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+/* ── Card ───────────────────────────────────────────── */
+.abhaya-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-stone-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.abhaya-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-sage-green);
+}
+
+/* ── Buttons base ───────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-control);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast), box-shadow var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--color-sage-green);
+  color: var(--color-white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-sage-green-dark);
+}
+
+.btn-emergency {
+  background-color: var(--color-emergency);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.btn-emergency:hover:not(:disabled) {
+  background-color: var(--color-emergency-dark);
+}
+
+.btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--color-stone-border);
+  color: var(--color-forest-ink);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--color-muted-beige);
+}
+
+.btn-amber {
+  background-color: var(--color-amber-glow);
+  color: var(--color-forest-ink);
+}
+
+.btn-amber:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+/* ── Badges ─────────────────────────────────────────── */
+.badge-success {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-success-tint);
+  color: var(--color-success);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── Alerts ─────────────────────────────────────────── */
+.alert-error {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-error);
+  background-color: var(--color-error-tint);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-error);
+}
+
+.alert-success {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-success);
+  background-color: var(--color-success-tint);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-forest-ink);
+}
+
+.alert-info {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-info);
+  background-color: var(--color-info-tint);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-forest-ink);
 }

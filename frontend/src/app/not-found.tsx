@@ -1,37 +1,42 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 
-export default function NotFoundPage() {
+export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
-      <main id="main-content" className="mx-auto w-full max-w-xl flex-1 px-4 py-16">
-        <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-walnut-brown)]">
+      <main id="main-content" className="mx-auto w-full max-w-xl flex-1 px-4 py-16 flex items-center justify-center">
+        <section className="abhaya-card rounded-2xl p-8 sm:p-10 text-center w-full">
+          <span
+            className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest mb-4"
+            style={{ background: "var(--color-sage-tint)", color: "var(--color-forest-ink)" }}
+          >
             404 — Page Not Found
-          </p>
-          <h1 className="mt-2 text-2xl font-bold text-[var(--color-forest-ink)]">
+          </span>
+          <h1 className="text-3xl font-extrabold text-[var(--color-forest-ink)]">
             We couldn&apos;t find that page.
           </h1>
-          <p className="mt-2 text-sm text-[var(--color-forest-ink-muted)]">
-            Return to the ABHAYA home page or open Live SOS directly if you need immediate help.
+          <p className="mt-3 text-sm text-[var(--color-forest-ink-muted)]">
+            Return to the ABHAYA home page or open Live SOS directly if you need immediate assistance.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--color-sage-green)] px-5 py-2 text-sm font-semibold text-[var(--color-forest-ink)]"
+              className="btn btn-primary px-6"
             >
-              Go Home
+              Return Home
             </Link>
             <Link
               href="/sos"
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--color-emergency)] px-5 py-2 text-sm font-bold text-white"
+              className="btn btn-emergency px-6"
             >
               Open Live SOS
             </Link>
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

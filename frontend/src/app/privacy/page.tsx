@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
+import { Footer } from "@/components/Footer";
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <AppHeader />
       <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
-        <article className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 sm:p-8 space-y-4">
+        <article className="abhaya-card rounded-2xl p-6 sm:p-8 space-y-4">
           <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">Privacy Policy</h1>
           <p className="text-sm text-[var(--color-forest-ink-muted)]">
-            SurakshaAI (ABHAYA) is designed with data minimization, explicit consent, and user
+            ABHAYA is designed with data minimization, explicit consent, and user
             control as core requirements.
           </p>
 
@@ -49,6 +50,7 @@ export default function PrivacyPolicyPage() {
           </div>
         </article>
       </main>
+      <Footer />
     </div>
   );
 }

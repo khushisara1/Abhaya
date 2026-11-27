@@ -1,55 +1,102 @@
-/* ABHAYA (SurakshaAI) Design Tokens — docs/design.md */
+/* ABHAYA Design Tokens — docs/design.md */
 
 :root {
-  /* Brand & Surface Tokens */
+  /* ── Brand & Surface Tokens ─────────────────────────── */
   --color-warm-cream: #f5f1e8;
-  --color-muted-beige: #e5e0d5;
+  --color-muted-beige: #e9e4d9;
   --color-white: #ffffff;
-  --color-sage-green: #879b83;
+  --color-sage-green: #6e8f6a;
+  --color-sage-green-dark: #4d6b4a;
   --color-walnut-brown: #594237;
-  --color-amber-glow: #d99a3d;
-  --color-forest-ink: #26332d;
+  --color-amber-glow: #c98a28;
+  --color-forest-ink: #1e2d26;
 
-  /* Extended Neutral, Text & Border Tokens */
+  /* ── Extended Neutral, Text & Border Tokens ─────────── */
   --color-forest-ink-muted: #4a5952;
-  --color-stone-border: #d2ccc0;
-  --color-sand-divider: #e8e3d9;
-  --color-sage-tint: #edf2ec;
+  --color-stone-border: #cec8bc;
+  --color-sand-divider: #e4dfd4;
+  --color-sage-tint: #eaf1e9;
+  --color-surface-raised: #fbf8f3;
 
-  /* Semantic Colours */
+  /* ── Semantic Colours ───────────────────────────────── */
   --color-success: #2e7d4f;
+  --color-success-tint: #e6f4ed;
   --color-warning: #b86e00;
+  --color-warning-tint: #fff4e5;
   --color-error: #b3261e;
+  --color-error-tint: #fdf3f2;
   --color-info: #2b5b84;
+  --color-info-tint: #eef4f9;
   --color-emergency: #c62828;
+  --color-emergency-dark: #9b1c1c;
+  --color-emergency-tint: #fff0f0;
 
-  /* Typography */
+  /* ── Typography ─────────────────────────────────────── */
+  --font-manrope: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-noto-sans: "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: var(--font-manrope), "Noto Sans", system-ui, sans-serif;
   --font-body: var(--font-inter), "Noto Sans", system-ui, sans-serif;
 
-  /* Radii */
+  /* ── Radii ──────────────────────────────────────────── */
+  --radius-sm: 6px;
   --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-modal: 16px;
+  --radius-card: 14px;
+  --radius-modal: 18px;
+  --radius-pill: 9999px;
+
+  /* ── Shadows ────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px 0 rgb(30 45 38 / 0.06);
+  --shadow-sm: 0 1px 3px 0 rgb(30 45 38 / 0.10), 0 1px 2px -1px rgb(30 45 38 / 0.08);
+  --shadow-md: 0 4px 12px -2px rgb(30 45 38 / 0.10), 0 2px 4px -2px rgb(30 45 38 / 0.07);
+  --shadow-lg: 0 10px 28px -4px rgb(30 45 38 / 0.12), 0 4px 8px -4px rgb(30 45 38 / 0.08);
+  --shadow-emergency: 0 0 0 3px rgb(198 40 40 / 0.25);
+
+  /* ── Transitions ────────────────────────────────────── */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
 }
 
+/* ── Animations ─────────────────────────────────────── */
 @keyframes abhaya-pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
 }
 
+@keyframes abhaya-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes abhaya-sos-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(198 40 40 / 0.4); }
+  50%       { box-shadow: 0 0 0 10px rgb(198 40 40 / 0); }
+}
+
+@keyframes abhaya-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Utility Classes ────────────────────────────────── */
 .abhaya-skeleton {
   background-color: var(--color-muted-beige);
   border-radius: var(--radius-control);
   animation: abhaya-pulse 1.6s ease-in-out infinite;
 }
 
+.abhaya-sos-ring {
+  animation: abhaya-sos-ring 1.8s ease-in-out infinite;
+}
+
+.abhaya-fade-in {
+  animation: abhaya-fade-in 0.25s ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .abhaya-skeleton {
+  .abhaya-skeleton,
+  .abhaya-sos-ring,
+  .abhaya-fade-in {
     animation: none;
   }
 }
