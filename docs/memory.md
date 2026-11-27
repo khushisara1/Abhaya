@@ -81,17 +81,17 @@
   - Ran frontend secret scan (0 leaks), `ruff check` + `pytest` (10/10 passing), and `next lint`, `tsc --noEmit`, `next build` (all 13 routes built).
   - Documented audit scope and findings in `docs/phase9-audit-report.md`.
 
-- **Phase 10 — Deployment & Launch Preparation (`T10.1`–`T10.3` In Progress):**
-  - Created `backend/Dockerfile`, `frontend/Dockerfile`, and `docs/deployment.md`.
-  - Added `frontend/src/app/not-found.tsx`, `privacy/page.tsx`, `terms/page.tsx`, and footer links.
-  - Updated `docs/ending.md` statuses honestly (codebase checks `Completed`; live-domain/prod checks `Pending`).
+- **Phase 10 — Deployment & Launch Preparation (`T10.1` Completed; `T10.2`–`T10.3` In Progress):**
+  - Deployed live to **Vercel** (`https://abhaya-chi.vercel.app`) and **Render** (`https://abhaya-k1b8.onrender.com`) with **Supabase** PostGIS.
+  - Verified live `GET /api/v1/health` (`200 healthy`, `environment: production`, `CORS=https://abhaya-chi.vercel.app`, PostGIS `3.3`) and frontend routes (`/`, `/privacy`, `/terms`, `/sos`, `/safe-map`, `/chatbot`, custom `404`).
+  - Remaining for `T10.2`–`T10.3`: user to add external uptime monitor, verify Supabase backup/restore, and run live Lighthouse/a11y check.
 
 ---
 
 ## 3. Current Work
 
-- **Active Tasks:** `T10.1`–`T10.3` — Codebase and container artifacts ready; awaiting live production hosting/domain to execute live backup restore drill, external uptime alerts, and production Lighthouse/a11y sign-off.
-- **Current Blockers:** Live production hosting environment not yet provisioned.
+- **Active Tasks:** `T10.2` & `T10.3` — Live production deployment verified; remaining items are external uptime monitor, Supabase backup drill, and live Lighthouse/screen-reader check.
+- **Current Blockers:** None.
 
 ---
 

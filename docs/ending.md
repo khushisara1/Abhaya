@@ -68,7 +68,7 @@
 | Performance audit (Lighthouse / Core Web Vitals) | Pending | Run Lighthouse against live production URL |
 | Security audit (OWASP, RBAC, IDOR, headers, rate limits) | Completed | Verified in `docs/phase9-audit-report.md` (`pytest` 10/10) |
 | Error-page verification (404, 500, offline fallback) | Completed | Custom `not-found.tsx` + `sw.js` offline shell |
-| Production configuration review (env vars, TLS, CORS) | Pending | `backend/Dockerfile`, `frontend/Dockerfile`, and `docs/deployment.md` ready; verify on live host |
+| Production configuration review (env vars, TLS, CORS) | Completed | Verified live on `https://abhaya-chi.vercel.app` & `https://abhaya-k1b8.onrender.com/api/v1/health` (`200 healthy`, `environment: production`, CORS verified) |
 | Backup and recovery verification (tested DB restore) | Pending | Procedure documented in `docs/deployment.md`; execute drill on prod DB |
 
 ---

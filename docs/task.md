@@ -289,8 +289,8 @@
   - **Description:** Provision production hosting, managed PostgreSQL+PostGIS, TLS certificates, and cloud secret manager.
   - **Deliverable:** Production infrastructure config.
   - **Dependencies:** T9.2.
-  - **Completion Criteria:** Zero hardcoded secrets; TLS enforced. *(Created `backend/Dockerfile`, `frontend/Dockerfile`, and `docs/deployment.md`; live cloud provisioning pending host selection.)*
-  - **Status:** `[~]` In Progress
+  - **Completion Criteria:** Zero hardcoded secrets; TLS enforced. *(Verified live on Vercel `https://abhaya-chi.vercel.app` & Render `https://abhaya-k1b8.onrender.com/api/v1/health` returning `200 healthy`, `environment: production`, PostGIS `3.3`, and CORS.)*
+  - **Status:** `[x]` Completed
 - **T10.2 — Monitoring, Alerting & Backup Verification**
   - **Description:** Configure uptime checks, structured log aggregation, error alerting, and automated DB backup/restore drills.
   - **Deliverable:** Monitoring dashboards + tested backup restore.
