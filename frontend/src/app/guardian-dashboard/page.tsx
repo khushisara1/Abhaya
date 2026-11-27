@@ -9,7 +9,7 @@ import { ApiError, apiRequest } from "@/services/api";
 import type { SOSActiveListResponse, SOSEvent } from "@/types/sos";
 
 const WS_BASE_URL =
-  (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1").replace(
+  (process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1").replace(
     /^http/,
     "ws"
   );
