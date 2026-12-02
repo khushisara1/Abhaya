@@ -25,12 +25,11 @@ export function resolveWebSocketBaseUrl(
 
 export function buildSosWebSocketUrl(
   sosId: string,
-  accessToken: string,
   configuredBase?: string,
   browserHostname?: string
 ): string {
   const wsBase = resolveWebSocketBaseUrl(configuredBase, browserHostname);
-  return `${wsBase}/ws/sos/${encodeURIComponent(sosId)}?token=${encodeURIComponent(accessToken)}`;
+  return `${wsBase}/ws/sos/${encodeURIComponent(sosId)}`;
 }
 
 export function computeReconnectBackoffMs(attempt: number): number {

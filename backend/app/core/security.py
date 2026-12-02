@@ -5,8 +5,11 @@ from typing import Any
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.models.revoked_token import RevokedToken
 
 _password_hasher = PasswordHasher()
 _revoked_jtis: set[str] = set()
@@ -70,7 +73,7 @@ def decode_token(token: str, expected_type: str) -> dict[str, Any]:
 
 
 def revoke_refresh_token(token: str) -> None:
-    """Revoke a refresh token's JTI so it cannot be reused."""
+    """Revoke a refresh token's JTI in memory so it cannot be reused."""
     try:
         payload = decode_token(token, expected_type="refresh")
         jti = payload.get("jti")
@@ -78,3 +81,46 @@ def revoke_refresh_token(token: str) -> None:
             _revoked_jtis.add(str(jti))
     except jwt.PyJWTError:
         pass
+
+
+def clear_revoked_token_cache() -> None:
+    """Clear the in-memory JTI cache (used in tests to simulate restart)."""
+    _revoked_jtis.clear()
+
+
+async def is_jti_revoked(db: AsyncSession, jti: str) -> bool:
+    """Check both in-memory cache and persisted DB revocations."""
+    if jti in _revoked_jtis:
+        return True
+    result = await db.execute(select(RevokedToken).where(RevokedToken.jti == jti))
+    row = result.scalar_one_or_none()
+    if row is not None:
+        _revoked_jtis.add(jti)
+        return True
+    return False
+
+
+async def persist_revoked_refresh_token(db: AsyncSession, token: str) -> None:
+    """Revoke a refresh token in memory and persist its JTI to the database."""
+    try:
+        payload = decode_token(token, expected_type="refresh")
+    except jwt.PyJWTError:
+        return
+    jti = payload.get("jti")
+    if not jti:
+        return
+    jti_str = str(jti)
+    _revoked_jtis.add(jti_str)
+
+    existing = await db.execute(select(RevokedToken).where(RevokedToken.jti == jti_str))
+    if existing.scalar_one_or_none() is not None:
+        return
+
+    exp_raw = payload.get("exp")
+    expires_at = (
+        datetime.fromtimestamp(int(exp_raw), tz=UTC)
+        if isinstance(exp_raw, (int, float))
+        else datetime.now(UTC) + timedelta(days=get_settings().refresh_token_expire_days)
+    )
+    db.add(RevokedToken(jti=jti_str, expires_at=expires_at))
+    await db.commit()

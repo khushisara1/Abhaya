@@ -45,3 +45,20 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Return cached application settings instance."""
     return Settings()
+
+
+def validate_production_settings(settings: Settings) -> None:
+    """Reject insecure default secrets or wildcard CORS when running in production."""
+    if settings.app_env.strip().lower() != "production":
+        return
+
+    secret = settings.jwt_secret_key.strip()
+    if len(secret) < 32 or secret.startswith("dev-insecure"):
+        raise ValueError(
+            "Insecure JWT_SECRET_KEY in production: must be at least 32 characters "
+            "and not use the development default."
+        )
+    if "*" in settings.cors_origin_list:
+        raise ValueError(
+            "Wildcard '*' is not permitted in CORS_ORIGINS when APP_ENV=production."
+        )

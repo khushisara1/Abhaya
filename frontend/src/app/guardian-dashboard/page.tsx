@@ -62,11 +62,12 @@ export default function GuardianDashboardPage() {
     const connectAlertSocket = (alertId: string, attempt: number) => {
       if (disposed || sockets.has(alertId)) return;
 
-      const wsUrl = buildSosWebSocketUrl(alertId, accessToken);
+      const wsUrl = buildSosWebSocketUrl(alertId);
       const ws = new WebSocket(wsUrl);
       sockets.set(alertId, ws);
 
       ws.onopen = () => {
+        ws.send(JSON.stringify({ type: "auth", token: accessToken }));
         if (!disposed) setWsStatus("connected");
       };
 

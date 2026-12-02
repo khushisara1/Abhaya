@@ -12,7 +12,7 @@ from app.api.v1.sos import router as sos_router
 from app.api.v1.users import router as users_router
 from app.api.v1.webhooks import router as webhooks_router
 from app.api.v1.ws_sos import router as ws_sos_router
-from app.core.config import get_settings
+from app.core.config import get_settings, validate_production_settings
 from app.core.logging import configure_logging
 from app.middleware.request_id import RequestIDMiddleware
 
@@ -20,6 +20,7 @@ from app.middleware.request_id import RequestIDMiddleware
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     settings = get_settings()
+    validate_production_settings(settings)
     configure_logging(settings.log_level)
 
     app = FastAPI(

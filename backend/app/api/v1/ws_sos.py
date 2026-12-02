@@ -1,7 +1,8 @@
+import asyncio
 import uuid
 
 import jwt
-from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect, status
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -19,15 +20,26 @@ router = APIRouter(tags=["SOS WebSocket"])
 async def sos_tracking_websocket(
     websocket: WebSocket,
     sos_id: uuid.UUID,
-    token: str = Query(...),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    """Authenticated WebSocket hub for live SOS location & status updates."""
+    """Authenticated WebSocket hub using first-frame auth (no tokens in URL query strings)."""
+    await websocket.accept()
     try:
+        auth_frame = await asyncio.wait_for(websocket.receive_json(), timeout=5.0)
+        if not isinstance(auth_frame, dict) or auth_frame.get("type") != "auth":
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
+        token = str(auth_frame.get("token", "")).strip()
+        if not token:
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
         payload = decode_token(token, expected_type="access")
         actor_id = uuid.UUID(str(payload["sub"]))
-    except (jwt.PyJWTError, ValueError, KeyError):
-        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+    except (TimeoutError, jwt.PyJWTError, ValueError, KeyError, WebSocketDisconnect):
+        try:
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        except Exception:
+            pass
         return
 
     actor = await UserRepository(db).get_by_id(actor_id)
@@ -50,7 +62,7 @@ async def sos_tracking_websocket(
             return
         can_view_location = link.can_view_live_location
 
-    await sos_ws_manager.connect(sos_id, websocket, can_view_location)
+    sos_ws_manager.register_accepted(sos_id, websocket, can_view_location)
     try:
         while True:
             raw = await websocket.receive_json()

@@ -22,13 +22,13 @@ test("WebSocket URL builder always produces absolute ws:// or wss:// backend URL
 
   const fullUrl = buildSosWebSocketUrl(
     "sos-123",
-    "tok-abc",
     "https://abhaya-k1b8.onrender.com/api/v1"
   );
   assert.equal(
     fullUrl,
-    "wss://abhaya-k1b8.onrender.com/api/v1/ws/sos/sos-123?token=tok-abc"
+    "wss://abhaya-k1b8.onrender.com/api/v1/ws/sos/sos-123"
   );
+  assert.ok(!fullUrl.includes("token="));
 });
 
 test("computeReconnectBackoffMs grows exponentially and caps at 30s", () => {

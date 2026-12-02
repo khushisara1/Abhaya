@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.security import revoke_refresh_token
+from app.core.security import persist_revoked_refresh_token
 from app.middleware.rate_limit import auth_rate_limiter
 from app.schemas.auth import (
     AuthResponse,
@@ -90,12 +90,16 @@ async def refresh_session(
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(request: Request, response: Response) -> None:
-    """Revoke refresh token and clear session cookie."""
+async def logout(
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Revoke refresh token in DB and clear session cookie."""
     settings = get_settings()
     token = request.cookies.get(REFRESH_COOKIE_NAME)
     if token:
-        revoke_refresh_token(token)
+        await persist_revoked_refresh_token(db, token)
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
         path=f"{settings.api_v1_prefix}/auth",

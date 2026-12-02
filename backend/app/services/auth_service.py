@@ -9,7 +9,8 @@ from app.core.security import (
     create_refresh_token,
     decode_token,
     hash_password,
-    revoke_refresh_token,
+    is_jti_revoked,
+    persist_revoked_refresh_token,
     verify_password,
 )
 from app.models.user import User
@@ -21,6 +22,7 @@ class AuthService:
     """Business logic for user registration, authentication, and token rotation."""
 
     def __init__(self, db: AsyncSession) -> None:
+        self.db = db
         self.repo = UserRepository(db)
 
     async def register(self, payload: RegisterRequest) -> tuple[User, str, str]:
@@ -70,6 +72,9 @@ class AuthService:
         try:
             payload = decode_token(refresh_token, expected_type="refresh")
             user_id = uuid.UUID(str(payload["sub"]))
+            jti = payload.get("jti")
+            if jti and await is_jti_revoked(self.db, str(jti)):
+                raise jwt.InvalidTokenError("Token has been revoked")
         except (jwt.PyJWTError, ValueError, KeyError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -83,7 +88,7 @@ class AuthService:
                 detail="User account is inactive or not found",
             )
 
-        revoke_refresh_token(refresh_token)
+        await persist_revoked_refresh_token(self.db, refresh_token)
         new_access = create_access_token(str(user.id), user.role)
         new_refresh = create_refresh_token(str(user.id))
         return user, new_access, new_refresh

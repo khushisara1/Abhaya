@@ -413,14 +413,17 @@ def test_sos_websocket_updates_and_unauthorized_guardian_rejection() -> None:
             sos_id = sos.json()["id"]
 
             # Unauthorized user is rejected with WS_1008_POLICY_VIOLATION
-            try:
-                with client.websocket_connect(f"/api/v1/ws/sos/{sos_id}?token={t3}"):
-                    raise AssertionError("Unauthorized user should not stay connected")
-            except WebSocketDisconnect as exc:
-                assert exc.code == 1008
+            with client.websocket_connect(f"/api/v1/ws/sos/{sos_id}") as bad_ws:
+                bad_ws.send_json({"type": "auth", "token": t3})
+                try:
+                    bad_ws.receive_json()
+                    raise AssertionError("Unauthorized user should not receive updates")
+                except WebSocketDisconnect as exc:
+                    assert exc.code == 1008
 
             # Accepted guardian receives multiple location updates on a single connection
-            with client.websocket_connect(f"/api/v1/ws/sos/{sos_id}?token={t2}") as ws:
+            with client.websocket_connect(f"/api/v1/ws/sos/{sos_id}") as ws:
+                ws.send_json({"type": "auth", "token": t2})
                 for lat in (28.615, 28.619):
                     upd = client.post(
                         f"/api/v1/sos/{sos_id}/locations",

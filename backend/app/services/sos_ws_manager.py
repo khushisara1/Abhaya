@@ -20,6 +20,12 @@ class SOSWebSocketManager:
         await websocket.accept()
         self._connections[sos_id].append((websocket, can_view_location))
 
+    def register_accepted(
+        self, sos_id: uuid.UUID, websocket: WebSocket, can_view_location: bool
+    ) -> None:
+        """Register an already-accepted WebSocket connection."""
+        self._connections[sos_id].append((websocket, can_view_location))
+
     def disconnect(self, sos_id: uuid.UUID, websocket: WebSocket) -> None:
         conns = self._connections.get(sos_id, [])
         self._connections[sos_id] = [pair for pair in conns if pair[0] is not websocket]

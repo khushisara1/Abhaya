@@ -5,7 +5,12 @@ from fastapi import HTTPException, Request, status
 
 
 class RateLimiter:
-    """Simple in-memory sliding-window rate limiter per client IP."""
+    """In-memory sliding-window rate limiter per client IP.
+
+    Note: Suitable for single-worker deployments (e.g. Render Starter single uvicorn
+    worker). Multi-worker or horizontally scaled deployments should back this with
+    shared Redis counters.
+    """
 
     def __init__(self, max_requests: int = 10, window_seconds: int = 60) -> None:
         self.max_requests = max_requests
