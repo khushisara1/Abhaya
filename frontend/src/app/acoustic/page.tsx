@@ -10,13 +10,39 @@ import {
   OnDeviceAcousticMonitor,
   type AcousticTelemetry,
 } from "@/features/acoustic-detector/audioEngine";
-import { enqueueSOSAction } from "@/features/sos/offlineQueue";
+import { enqueueSOSAction, flushQueuedSOSActions } from "@/features/sos/offlineQueue";
 import { ApiError, apiRequest } from "@/services/api";
 import type { SOSEvent } from "@/types/sos";
+
+async function readOptionalPosition(): Promise<{
+  coords: { lat: number; lng: number; accuracy: number } | null;
+  status: "ok" | "denied_or_unavailable";
+}> {
+  return new Promise((resolve) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      resolve({ coords: null, status: "denied_or_unavailable" });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          coords: {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          },
+          status: "ok",
+        }),
+      () => resolve({ coords: null, status: "denied_or_unavailable" }),
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 10000 }
+    );
+  });
+}
 
 export default function AcousticDetectorPage() {
   const { user, accessToken, isLoading: authLoading } = useAuth();
   const monitorRef = useRef<OnDeviceAcousticMonitor | null>(null);
+  const dispatchLockRef = useRef(false);
 
   const [consentChecked, setConsentChecked] = useState(false);
   const [monitoring, setMonitoring] = useState(false);
@@ -27,6 +53,7 @@ export default function AcousticDetectorPage() {
     confidence: 0,
     rms: 0,
     consecutiveHits: 0,
+    lockedOut: false,
     source: "tfjs-baseline",
   });
   const [suspendedNotice, setSuspendedNotice] = useState(false);
@@ -34,34 +61,70 @@ export default function AcousticDetectorPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const dispatchAcousticSOS = useCallback(async () => {
-    if (!accessToken) return;
-    setStatusMessage("Dispatching automatic ACOUSTIC SOS...");
-    const payload = {
-      trigger_type: "ACOUSTIC",
-      notes: "Triggered by on-device acoustic distress monitor (uncancelled countdown).",
-    };
-
-    if (!navigator.onLine) {
-      enqueueSOSAction({ kind: "CREATE_SOS", payload });
-      setStatusMessage("Offline: Acoustic SOS queued locally and will sync when online.");
-      return;
-    }
+    if (!accessToken || dispatchLockRef.current) return;
+    dispatchLockRef.current = true;
+    setStatusMessage("Dispatching acoustic prototype SOS...");
 
     try {
-      await apiRequest<SOSEvent>(
-        "/sos",
-        { method: "POST", body: JSON.stringify(payload) },
-        accessToken
-      );
-      setStatusMessage("Automatic ACOUSTIC SOS activated and guardians notified.");
-    } catch (err) {
-      enqueueSOSAction({ kind: "CREATE_SOS", payload });
-      setError(
-        err instanceof ApiError
-          ? `${err.message} (Queued locally)`
-          : "Network error — Acoustic SOS queued locally."
-      );
+      const loc = await readOptionalPosition();
+      const payload = {
+        trigger_type: "ACOUSTIC",
+        latitude: loc.coords?.lat ?? null,
+        longitude: loc.coords?.lng ?? null,
+        accuracy_m: loc.coords?.accuracy ?? null,
+        notes: "Triggered by experimental on-device sound monitor (uncancelled countdown).",
+      };
+      const gpsNote =
+        loc.status === "denied_or_unavailable"
+          ? " (Location permission denied or unavailable; sent without GPS.)"
+          : "";
+
+      if (!navigator.onLine) {
+        enqueueSOSAction({ kind: "CREATE_SOS", payload });
+        setStatusMessage(
+          `Offline: Acoustic SOS queued locally — waiting for connection (not yet delivered).${gpsNote}`
+        );
+        return;
+      }
+
+      try {
+        const created = await apiRequest<SOSEvent>(
+          "/sos",
+          { method: "POST", body: JSON.stringify(payload) },
+          accessToken
+        );
+        const summary = created.notification_summary;
+        const deliverySuffix =
+          summary && (summary.whatsapp_unconfigured ?? 0) > 0
+            ? " Guardian Dashboard updated; WhatsApp alerts are unconfigured."
+            : summary && (summary.whatsapp_failed ?? 0) > 0
+              ? " Guardian Dashboard updated; WhatsApp delivery failed."
+              : "";
+        setStatusMessage(`ACOUSTIC SOS activated.${deliverySuffix}${gpsNote}`);
+      } catch (err) {
+        enqueueSOSAction({ kind: "CREATE_SOS", payload });
+        setError(
+          err instanceof ApiError
+            ? `${err.message} (Queued locally for retry)`
+            : `Network error — Acoustic SOS queued locally.${gpsNote}`
+        );
+      }
+    } finally {
+      dispatchLockRef.current = false;
     }
+  }, [accessToken]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    const handleOnline = () => {
+      void flushQueuedSOSActions(accessToken).then((res) => {
+        if (res.synced > 0) {
+          setStatusMessage(`Synced ${res.synced} queued acoustic SOS update(s).`);
+        }
+      });
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
   }, [accessToken]);
 
   useEffect(() => {
@@ -103,6 +166,7 @@ export default function AcousticDetectorPage() {
     await monitor.start({
       threshold,
       requiredConsecutiveHits: 3,
+      cooldownMs: 30000,
       onTelemetry: (data) => {
         setSuspendedNotice(false);
         setTelemetry(data);
@@ -184,12 +248,19 @@ export default function AcousticDetectorPage() {
             )}
 
             <section className="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-white)] p-6 sm:p-8">
-              <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
-                On-Device AI Acoustic Distress Detector
-              </h1>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-[var(--color-forest-ink)]">
+                  Experimental Sound-Triggered Prototype
+                </h1>
+                <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-900">
+                  {telemetry.source === "tfjs-layers-model" ? "Custom TF.js Model" : "Prototype · Heuristic Features"}
+                </span>
+              </div>
               <p className="mt-2 text-sm text-[var(--color-forest-ink-muted)]">
                 All audio is processed strictly on your device using Web Audio API and
                 TensorFlow.js. Raw microphone audio is never uploaded or stored on servers.
+                {telemetry.source === "tfjs-baseline" &&
+                  " Currently running heuristic/weighted audio features (RMS energy, zero-crossing rate, and high-frequency ratio) — no validated distress classifier is bundled."}
               </p>
 
               <div className="mt-4 rounded-xl border border-[var(--color-warning)] bg-[#fff8ed] p-4 text-sm text-[var(--color-forest-ink)]">
@@ -338,6 +409,7 @@ export default function AcousticDetectorPage() {
                 <p className="mt-2 text-xs text-[var(--color-forest-ink-muted)]">
                   Consecutive threshold hits: {telemetry.consecutiveHits} / 3 • Audio RMS:{" "}
                   {telemetry.rms.toFixed(3)}
+                  {telemetry.lockedOut ? " • Cooldown lockout active (30s)" : ""}
                 </p>
               </div>
             </section>
