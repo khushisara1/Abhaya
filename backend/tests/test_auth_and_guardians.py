@@ -263,3 +263,70 @@ async def test_rbac_admin_and_guardian_linking_flow() -> None:
             assert removed.status_code == 204
     finally:
         app.dependency_overrides.clear()
+
+
+async def test_registration_validation_and_session_refresh_rules() -> None:
+    _setup_fake_db()
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            # 1) Valid registration without phone
+            no_phone = await client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Kavya Rao",
+                    "email": "kavya@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            assert no_phone.status_code == 201
+            assert no_phone.json()["user"]["phone_e164"] is None
+            set_cookie = no_phone.headers.get("set-cookie", "")
+            assert "abhaya_refresh_token=" in set_cookie
+            assert "HttpOnly" in set_cookie
+
+            # 2) Blank phone string is normalized to None (never 422)
+            blank_phone = await client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Neha Verma",
+                    "email": "neha@example.com",
+                    "phone_e164": "   ",
+                    "password": "StrongPassword123!",
+                },
+            )
+            assert blank_phone.status_code == 201
+            assert blank_phone.json()["user"]["phone_e164"] is None
+
+            # 3) Invalid email format returns 422 with field loc
+            bad_email = await client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Bad Email",
+                    "email": "not-an-email",
+                    "password": "StrongPassword123!",
+                },
+            )
+            assert bad_email.status_code == 422
+            assert "email" in bad_email.json()["detail"][0]["loc"]
+
+            # 4) Invalid phone formats return 422 with phone_e164 field loc
+            for bad_num in ("9876543210", "+9198765", "+910000000000"):
+                bad_phone = await client.post(
+                    "/api/v1/auth/register",
+                    json={
+                        "full_name": "Bad Phone",
+                        "email": "badphone@example.com",
+                        "phone_e164": bad_num,
+                        "password": "StrongPassword123!",
+                    },
+                )
+                assert bad_phone.status_code == 422
+                assert "phone_e164" in bad_phone.json()["detail"][0]["loc"]
+
+            # 5) Refresh without cookie returns 401 cleanly
+            unauth_client = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+            async with unauth_client as anon:
+                unauth_refresh = await anon.post("/api/v1/auth/refresh")
+                assert unauth_refresh.status_code == 401
+    finally:
+        app.dependency_overrides.clear()

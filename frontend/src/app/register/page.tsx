@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
+import { PhoneInput } from "@/components/ui/PhoneInput";
 import { useAuth } from "@/features/auth/AuthContext";
+import {
+  buildE164Phone,
+  validateEmailFormat,
+  validatePhoneDigits,
+} from "@/lib/validation";
 import { ApiError } from "@/services/api";
 
 export default function RegisterPage() {
@@ -13,27 +19,70 @@ export default function RegisterPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState("+91");
+  const [phoneDigits, setPhoneDigits] = useState("");
   const [preferredLang, setPreferredLang] = useState("en");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  function clearFieldError(field: string) {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const nextFieldErrors: Record<string, string> = {};
+    if (fullName.trim().length < 2) {
+      nextFieldErrors.full_name = "Full name must be at least 2 characters.";
+    }
+    const emailError = validateEmailFormat(email);
+    if (emailError) {
+      nextFieldErrors.email = emailError;
+    }
+    const phoneError = validatePhoneDigits(countryCode, phoneDigits);
+    if (phoneError) {
+      nextFieldErrors.phone_e164 = phoneError;
+    }
+    if (password.length < 8) {
+      nextFieldErrors.password = "Password must be at least 8 characters.";
+    }
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
     setSubmitting(true);
     try {
+      const phoneE164 = buildE164Phone(countryCode, phoneDigits);
       await register({
-        full_name: fullName,
-        email,
-        phone_e164: phone.trim() ? phone.trim() : undefined,
+        full_name: fullName.trim(),
+        email: email.trim(),
+        ...(phoneE164 ? { phone_e164: phoneE164 } : {}),
         password,
         preferred_lang: preferredLang,
       });
       router.push("/guardians");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Unable to create account right now.");
+      if (err instanceof ApiError) {
+        if (Object.keys(err.fieldErrors).length > 0) {
+          setFieldErrors(err.fieldErrors);
+        } else {
+          setError(err.message);
+        }
+      } else {
+        setError("Unable to create account right now.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -83,7 +132,7 @@ export default function RegisterPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
               <div>
                 <label htmlFor="reg-name" className="block text-sm font-semibold mb-1.5" style={{ color: "var(--color-forest-ink)" }}>
                   Full name
@@ -94,10 +143,20 @@ export default function RegisterPage() {
                   required
                   minLength={2}
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.full_name)}
+                  aria-describedby={fieldErrors.full_name ? "reg-name-error" : undefined}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    clearFieldError("full_name");
+                  }}
                   className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
-                  style={{ border: "1px solid var(--color-stone-border)" }}
+                  style={{ border: `1px solid ${fieldErrors.full_name ? "#b91c1c" : "var(--color-stone-border)"}` }}
                 />
+                {fieldErrors.full_name && (
+                  <p id="reg-name-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {fieldErrors.full_name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -110,27 +169,43 @@ export default function RegisterPage() {
                   required
                   autoComplete="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "reg-email-error" : undefined}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError("email");
+                  }}
                   className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
-                  style={{ border: "1px solid var(--color-stone-border)" }}
+                  style={{ border: `1px solid ${fieldErrors.email ? "#b91c1c" : "var(--color-stone-border)"}` }}
                 />
+                {fieldErrors.email && (
+                  <p id="reg-email-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
 
               <div>
                 <label htmlFor="reg-phone" className="block text-sm font-semibold mb-1.5" style={{ color: "var(--color-forest-ink)" }}>
                   Phone{" "}
                   <span className="font-normal text-xs" style={{ color: "var(--color-forest-ink-muted)" }}>
-                    optional · E.164 e.g. +919876543210
+                    optional · WhatsApp SOS alerts
                   </span>
                 </label>
-                <input
+                <PhoneInput
                   id="reg-phone"
-                  type="tel"
-                  placeholder="+919876543210"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
-                  style={{ border: "1px solid var(--color-stone-border)" }}
+                  countryCode={countryCode}
+                  onCountryCodeChange={(code) => {
+                    setCountryCode(code);
+                    clearFieldError("phone_e164");
+                  }}
+                  digits={phoneDigits}
+                  onDigitsChange={(digits) => {
+                    setPhoneDigits(digits);
+                    clearFieldError("phone_e164");
+                  }}
+                  error={fieldErrors.phone_e164}
+                  disabled={submitting}
                 />
               </div>
 
@@ -141,13 +216,21 @@ export default function RegisterPage() {
                 <select
                   id="reg-lang"
                   value={preferredLang}
-                  onChange={(e) => setPreferredLang(e.target.value)}
+                  onChange={(e) => {
+                    setPreferredLang(e.target.value);
+                    clearFieldError("preferred_lang");
+                  }}
                   className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
                   style={{ border: "1px solid var(--color-stone-border)", backgroundColor: "var(--color-white)" }}
                 >
                   <option value="en">English</option>
                   <option value="hi">Hindi (हिन्दी)</option>
                 </select>
+                {fieldErrors.preferred_lang && (
+                  <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {fieldErrors.preferred_lang}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -164,10 +247,20 @@ export default function RegisterPage() {
                   minLength={8}
                   autoComplete="new-password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "reg-password-error" : undefined}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearFieldError("password");
+                  }}
                   className="w-full min-h-[44px] rounded-lg px-3.5 py-2.5 text-base"
-                  style={{ border: "1px solid var(--color-stone-border)" }}
+                  style={{ border: `1px solid ${fieldErrors.password ? "#b91c1c" : "var(--color-stone-border)"}` }}
                 />
+                {fieldErrors.password && (
+                  <p id="reg-password-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {fieldErrors.password}
+                  </p>
+                )}
               </div>
 
               <button

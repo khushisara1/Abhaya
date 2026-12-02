@@ -1,7 +1,7 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiRequest } from "@/services/api";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { apiRequest, configureAuthRefresh } from "@/services/api";
 import type { AuthResponse, UserSummary } from "@/types/auth";
 
 interface AuthContextValue {
@@ -12,7 +12,7 @@ interface AuthContextValue {
   register: (payload: {
     full_name: string;
     email: string;
-    phone_e164?: string;
+    phone_e164?: string | null;
     password: string;
     preferred_lang: string;
   }) => Promise<void>;
@@ -25,17 +25,56 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserSummary | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
+
+  const refreshSession = useCallback(async (): Promise<string | null> => {
+    if (refreshPromiseRef.current) {
+      return refreshPromiseRef.current;
+    }
+
+    const promise = (async () => {
+      try {
+        const res = await apiRequest<AuthResponse>("/auth/refresh", {
+          method: "POST",
+          _retry: true,
+        });
+        setAccessToken(res.access_token);
+        setUser(res.user);
+        return res.access_token;
+      } catch {
+        setAccessToken(null);
+        setUser(null);
+        return null;
+      } finally {
+        refreshPromiseRef.current = null;
+      }
+    })();
+
+    refreshPromiseRef.current = promise;
+    return promise;
+  }, []);
+
+  useEffect(() => {
+    configureAuthRefresh(refreshSession);
+    return () => {
+      configureAuthRefresh(null);
+    };
+  }, [refreshSession]);
 
   useEffect(() => {
     let active = true;
     async function restoreSession() {
       try {
-        const res = await apiRequest<AuthResponse>("/auth/refresh", { method: "POST" });
+        const res = await apiRequest<AuthResponse>("/auth/refresh", {
+          method: "POST",
+          _retry: true,
+        });
         if (active) {
           setAccessToken(res.access_token);
           setUser(res.user);
         }
       } catch {
+        // Expected 401 when visitor has no refresh cookie yet; stay signed out cleanly.
         if (active) {
           setAccessToken(null);
           setUser(null);
@@ -63,7 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (payload: {
       full_name: string;
       email: string;
-      phone_e164?: string;
+      phone_e164?: string | null;
       password: string;
       preferred_lang: string;
     }) => {
