@@ -18,6 +18,7 @@ from app.services.notification_service import (
     NotificationService,
     notification_service,
 )
+from app.services.sos_service import clear_sos_idempotency_cache
 
 
 class _FakeResult:
@@ -155,7 +156,8 @@ def _setup_sos_db() -> InMemorySOSSession:
 
     app.dependency_overrides[get_db] = _override
     auth_rate_limiter.reset()
-    notification_service.dispatched_records.clear()
+    notification_service.reset()
+    clear_sos_idempotency_cache()
     return session
 
 
@@ -429,5 +431,68 @@ def test_sos_websocket_updates_and_unauthorized_guardian_rejection() -> None:
                     frame = ws.receive_json()
                     assert frame["type"] == "location_update"
                     assert frame["latitude"] == lat
+    finally:
+        app.dependency_overrides.clear()
+
+
+async def test_sos_event_id_deduplication_prevents_duplicates() -> None:
+    session = _setup_sos_db()
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            reg = await client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Offline Replay User",
+                    "email": "replay@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            token = reg.json()["access_token"]
+            create_evt = str(uuid.uuid4())
+
+            first_sos = await client.post(
+                "/api/v1/sos",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "trigger_type": "MANUAL",
+                    "latitude": 28.61,
+                    "longitude": 77.2,
+                    "event_id": create_evt,
+                },
+            )
+            assert first_sos.status_code == 201
+            sos_id = first_sos.json()["id"]
+
+            # Replaying same event_id does not create a second SOS event
+            replay_sos = await client.post(
+                "/api/v1/sos",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "trigger_type": "MANUAL",
+                    "latitude": 28.61,
+                    "longitude": 77.2,
+                    "event_id": create_evt,
+                },
+            )
+            assert replay_sos.status_code == 201
+            assert replay_sos.json()["id"] == sos_id
+            assert len(session.events) == 1
+
+            # Replaying same location event_id does not insert duplicate location rows
+            loc_evt = str(uuid.uuid4())
+            loc_1 = await client.post(
+                f"/api/v1/sos/{sos_id}/locations",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"latitude": 28.612, "longitude": 77.202, "event_id": loc_evt},
+            )
+            loc_2 = await client.post(
+                f"/api/v1/sos/{sos_id}/locations",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"latitude": 28.612, "longitude": 77.202, "event_id": loc_evt},
+            )
+            assert loc_1.status_code == 200
+            assert loc_2.status_code == 200
+            assert loc_1.json()["id"] == loc_2.json()["id"]
+            assert len(session.locations) == 2  # 1 initial + 1 deduplicated update
     finally:
         app.dependency_overrides.clear()

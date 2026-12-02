@@ -18,6 +18,15 @@ from app.schemas.sos import (
 from app.services.notification_service import GuardianAlertTarget, notification_service
 from app.services.sos_ws_manager import sos_ws_manager
 
+_PROCESSED_CREATE_EVENT_IDS: dict[tuple[uuid.UUID, str], uuid.UUID] = {}
+_PROCESSED_LOC_EVENT_IDS: dict[tuple[uuid.UUID, uuid.UUID, str], SOSLocationResponse] = {}
+
+
+def clear_sos_idempotency_cache() -> None:
+    """Clear in-memory SOS event_id deduplication caches (used in tests)."""
+    _PROCESSED_CREATE_EVENT_IDS.clear()
+    _PROCESSED_LOC_EVENT_IDS.clear()
+
 
 class SOSService:
     """Business logic for SOS activation, tracking, authorization, and cancellation."""
@@ -31,9 +40,23 @@ class SOSService:
         payload: SOSCreateRequest,
         background_tasks: BackgroundTasks | None = None,
     ) -> SOSEventResponse:
+        if payload.event_id:
+            cached_sos_id = _PROCESSED_CREATE_EVENT_IDS.get((current_user.id, payload.event_id))
+            if cached_sos_id:
+                existing_by_evt = await self.repo.get_event_by_id(cached_sos_id)
+                if existing_by_evt:
+                    latest = await self.repo.get_latest_location(existing_by_evt.id)
+                    return self._to_event_response(
+                        existing_by_evt,
+                        latest,
+                        notification_summary={"total_guardians": 0, "deduplicated": True},
+                    )
+
         existing = await self.repo.get_active_for_user(current_user.id)
         if existing:
             latest = await self.repo.get_latest_location(existing.id)
+            if payload.event_id:
+                _PROCESSED_CREATE_EVENT_IDS[(current_user.id, payload.event_id)] = existing.id
             return self._to_event_response(existing, latest)
 
         event = SOSEvent(
@@ -94,6 +117,9 @@ class SOSService:
                     len(targets), records
                 )
 
+        if payload.event_id:
+            _PROCESSED_CREATE_EVENT_IDS[(current_user.id, payload.event_id)] = created.id
+
         return self._to_event_response(
             created, latest_loc, notification_summary=notification_summary
         )
@@ -147,6 +173,11 @@ class SOSService:
                 detail="Cannot update location on an inactive SOS event",
             )
 
+        if payload.event_id:
+            cached_loc = _PROCESSED_LOC_EVENT_IDS.get((current_user.id, sos_id, payload.event_id))
+            if cached_loc is not None:
+                return cached_loc
+
         if payload.battery_level is not None:
             event.battery_level = payload.battery_level
             await self.repo.save_event(event)
@@ -171,7 +202,10 @@ class SOSService:
                 "recorded_at": loc.recorded_at.isoformat(),
             },
         )
-        return SOSLocationResponse.model_validate(loc)
+        loc_resp = SOSLocationResponse.model_validate(loc)
+        if payload.event_id:
+            _PROCESSED_LOC_EVENT_IDS[(current_user.id, sos_id, payload.event_id)] = loc_resp
+        return loc_resp
 
     async def cancel_sos(self, current_user: User, sos_id: uuid.UUID) -> SOSEventResponse:
         event = await self._get_or_404(sos_id)

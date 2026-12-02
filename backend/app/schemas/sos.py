@@ -12,6 +12,7 @@ class SOSCreateRequest(BaseModel):
     accuracy_m: float | None = Field(default=None, ge=0.0)
     battery_level: int | None = Field(default=None, ge=0, le=100)
     notes: str | None = Field(default=None, max_length=500)
+    event_id: str | None = Field(default=None, max_length=64)
 
 
 class SOSLocationUpdateRequest(BaseModel):
@@ -20,6 +21,7 @@ class SOSLocationUpdateRequest(BaseModel):
     accuracy_m: float | None = Field(default=None, ge=0.0)
     battery_level: int | None = Field(default=None, ge=0, le=100)
     recorded_at: datetime | None = None
+    event_id: str | None = Field(default=None, max_length=64)
 
 
 class SOSLocationResponse(BaseModel):

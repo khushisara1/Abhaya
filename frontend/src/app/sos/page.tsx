@@ -7,9 +7,12 @@ import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
 import {
+  cancelQueuedSOSAction,
   enqueueSOSAction,
   flushQueuedSOSActions,
   getQueuedSOSActions,
+  retryFailedSOSActions,
+  type QueuedSOSAction,
 } from "@/features/sos/offlineQueue";
 import { ApiError, apiRequest } from "@/services/api";
 import type { SOSActiveListResponse, SOSEvent } from "@/types/sos";
@@ -84,10 +87,12 @@ export default function SOSPage() {
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [queuedCount, setQueuedCount] = useState(0);
+  const [queuedActions, setQueuedActions] = useState<QueuedSOSAction[]>([]);
+  const [isOnline, setIsOnline] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [deliveryWarning, setDeliveryWarning] = useState<string | null>(null);
+  const queuedCount = queuedActions.length;
 
   const loadSOSData = useCallback(async () => {
     if (!accessToken) return;
@@ -107,7 +112,16 @@ export default function SOSPage() {
   }, [accessToken]);
 
   useEffect(() => {
-    setQueuedCount(getQueuedSOSActions().length);
+    setQueuedActions(getQueuedSOSActions());
+    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    const onOffline = () => setIsOnline(false);
+    const onOnlineStatus = () => setIsOnline(true);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnlineStatus);
+    return () => {
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnlineStatus);
+    };
   }, []);
 
   useEffect(() => {
@@ -115,11 +129,17 @@ export default function SOSPage() {
     void loadSOSData();
 
     const handleOnline = async () => {
-      const synced = await flushQueuedSOSActions(accessToken);
-      setQueuedCount(getQueuedSOSActions().length);
-      if (synced > 0) {
-        setNotice(`Synced ${synced} offline SOS update(s).`);
+      setIsOnline(true);
+      const result = await flushQueuedSOSActions(accessToken);
+      setQueuedActions(result.remaining);
+      if (result.synced > 0) {
+        setNotice(`Synced ${result.synced} offline SOS update(s).`);
         await loadSOSData();
+      }
+      if (result.failed > 0) {
+        setError(
+          `${result.failed} queued SOS action(s) failed after retries. Review or retry below.`
+        );
       }
     };
     window.addEventListener("online", handleOnline);
@@ -149,7 +169,7 @@ export default function SOSPage() {
           sos_id: activeSOS.id,
           payload,
         });
-        setQueuedCount(next.length);
+        setQueuedActions(next);
         return;
       }
       try {
@@ -164,7 +184,7 @@ export default function SOSPage() {
           sos_id: activeSOS.id,
           payload,
         });
-        setQueuedCount(next.length);
+        setQueuedActions(next);
       }
     }, 15000);
 
@@ -197,9 +217,9 @@ export default function SOSPage() {
 
     if (!navigator.onLine) {
       const next = enqueueSOSAction({ kind: "CREATE_SOS", payload });
-      setQueuedCount(next.length);
+      setQueuedActions(next);
       if (warnings.length > 0) setDeliveryWarning(warnings.join(" "));
-      setNotice("You appear offline. SOS has been queued and will sync automatically when online.");
+      setNotice("Queued — waiting for connection (not yet delivered).");
       setSubmitting(false);
       return;
     }
@@ -230,11 +250,11 @@ export default function SOSPage() {
       await loadSOSData();
     } catch (err) {
       const next = enqueueSOSAction({ kind: "CREATE_SOS", payload });
-      setQueuedCount(next.length);
+      setQueuedActions(next);
       setError(
         err instanceof ApiError
           ? `${err.message} (Queued locally for retry)`
-          : "Network error. SOS queued locally for automatic retry."
+          : "Network error. Queued — waiting for connection (not yet delivered)."
       );
     } finally {
       setSubmitting(false);
@@ -317,6 +337,14 @@ export default function SOSPage() {
                 </div>
 
                 {error && <div role="alert" className="alert-error mt-4">{error}</div>}
+                {!isOnline && (
+                  <div
+                    role="status"
+                    className="mt-4 rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950"
+                  >
+                    You are currently offline. No SOS alert or live location can reach guardians until internet connectivity returns.
+                  </div>
+                )}
                 {deliveryWarning && (
                   <div
                     role="alert"
@@ -326,6 +354,70 @@ export default function SOSPage() {
                   </div>
                 )}
                 {notice && <div role="status" className="alert-success mt-4">{notice}</div>}
+
+                {queuedActions.length > 0 && (
+                  <div
+                    role="region"
+                    aria-label="Queued offline SOS actions"
+                    className="mt-4 rounded-xl border border-amber-300 bg-amber-50/70 p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold uppercase tracking-wide text-amber-950">
+                        Queued — waiting for connection (not yet delivered)
+                      </p>
+                      {queuedActions.some((item) => item.status === "failed") && isOnline && accessToken && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            retryFailedSOSActions();
+                            const res = await flushQueuedSOSActions(accessToken);
+                            setQueuedActions(res.remaining);
+                            if (res.synced > 0) {
+                              setNotice(`Synced ${res.synced} offline SOS update(s).`);
+                              await loadSOSData();
+                            }
+                          }}
+                          className="rounded-md bg-amber-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-800"
+                        >
+                          Retry failed
+                        </button>
+                      )}
+                    </div>
+                    <ul className="mt-2.5 space-y-2">
+                      {queuedActions.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <div>
+                            <span className="font-semibold text-[var(--color-forest-ink)]">
+                              {item.kind === "CREATE_SOS" ? "Emergency SOS" : "Location update"}
+                            </span>
+                            <span className="ml-2 text-[var(--color-forest-ink-muted)]">
+                              {new Date(item.queued_at).toLocaleTimeString()}
+                            </span>
+                            {item.status === "failed" && (
+                              <span className="ml-2 font-semibold text-red-700">
+                                Failed{item.last_error ? `: ${item.last_error}` : ""}
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = cancelQueuedSOSAction(item.id);
+                              setQueuedActions(next);
+                              setNotice("Queued offline action cancelled.");
+                            }}
+                            className="min-h-[32px] rounded-md border border-[var(--color-stone-border)] px-2.5 py-1 font-semibold text-[var(--color-forest-ink)] hover:bg-neutral-100"
+                          >
+                            Cancel
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {loading && !activeSOS ? (
                   <div className="mt-6"><Skeleton className="h-24 w-full" label="Checking active SOS" /></div>
@@ -396,7 +488,9 @@ export default function SOSPage() {
                       {submitting ? "Activating SOSâ€¦" : "âš¡ Activate Emergency SOS"}
                     </button>
                     <p className="text-xs" style={{ color: "var(--color-forest-ink-muted)" }}>
-                      Tapping this button sends a real SOS alert to your accepted guardians. For
+                      Tapping this button sends a real SOS alert to your accepted guardians. No alert
+                      or live location can reach guardians without internet connectivity, and
+                      mobile/desktop browsers limit background execution when the tab is closed. For
                       immediate life-threatening emergencies, call{" "}
                       <strong style={{ color: "var(--color-forest-ink)" }}>112</strong>.
                     </p>
