@@ -8,6 +8,10 @@ from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
+# Meta Cloud API error codes indicating 24-hour customer service window or template restrictions
+_WINDOW_OR_CONSENT_ERROR_CODES = {131047, 131026, 470}
+_TEMPLATE_ERROR_CODES = {132000, 132001, 132005, 132007, 132012}
+
 
 def verify_whatsapp_signature(
     raw_body: bytes,
@@ -27,6 +31,20 @@ def verify_whatsapp_signature(
     ).hexdigest()
     provided_sig = signature_header.removeprefix("sha256=").strip()
     return hmac.compare_digest(expected_sig, provided_sig)
+
+
+def _classify_meta_error(status_code: int, body: dict[str, object]) -> str:
+    err_obj = body.get("error")
+    if isinstance(err_obj, dict):
+        code = err_obj.get("code")
+        if isinstance(code, int):
+            if code in _WINDOW_OR_CONSENT_ERROR_CODES:
+                return "consent_or_window_required"
+            if code in _TEMPLATE_ERROR_CODES:
+                return "template_required"
+    if status_code == 401 or status_code == 403:
+        return "unauthorized"
+    return "failed"
 
 
 async def send_whatsapp_text(to_e164: str, body: str) -> dict[str, object]:
@@ -54,7 +72,21 @@ async def send_whatsapp_text(to_e164: str, body: str) -> dict[str, object]:
     try:
         async with httpx.AsyncClient(timeout=6.0) as client:
             resp = await client.post(url, headers=headers, json=payload)
-            resp.raise_for_status()
+            if resp.status_code >= 400:
+                err_body = resp.json() if resp.content else {}
+                failure_status = _classify_meta_error(
+                    resp.status_code, err_body if isinstance(err_body, dict) else {}
+                )
+                logger.warning(
+                    "WhatsApp API rejected message status=%s classification=%s",
+                    resp.status_code,
+                    failure_status,
+                )
+                return {
+                    "status": failure_status,
+                    "sent": False,
+                    "http_status": resp.status_code,
+                }
             return {"status": "sent", "sent": True}
     except Exception as exc:
         logger.warning("Failed sending WhatsApp message: %s", exc)

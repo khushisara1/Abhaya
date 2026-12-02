@@ -336,5 +336,33 @@ async def test_postgis_query_coordinate_validation_moderation_and_osrm_failure()
                 )
             assert failed_route.status_code == 503
             assert "OSRM" in failed_route.json()["detail"]
+
+            # 4) Chatbot Hindi grounding, missing-source refusal, and unsupported language rejection
+            hi_rag = await client.post(
+                "/api/v1/chatbot/query",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"query": "Can I file a Zero FIR at any police station?", "language": "hi"},
+            )
+            assert hi_rag.status_code == 200
+            assert hi_rag.json()["grounded"] is True
+            assert hi_rag.json()["language"] == "hi"
+            assert len(hi_rag.json()["citations"]) >= 1
+
+            bad_lang = await client.post(
+                "/api/v1/chatbot/query",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"query": "Zero FIR", "language": "ta"},
+            )
+            assert bad_lang.status_code == 422
+
+            refusal_hi = await client.post(
+                "/api/v1/chatbot/query",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"query": "Mars planet tax rules 2099", "language": "hi"},
+            )
+            assert refusal_hi.status_code == 200
+            assert refusal_hi.json()["grounded"] is False
+            assert refusal_hi.json()["provider"] == "verified-refusal"
+            assert refusal_hi.json()["citations"] == []
     finally:
         app.dependency_overrides.clear()

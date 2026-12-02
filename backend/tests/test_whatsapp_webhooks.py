@@ -9,11 +9,16 @@ from httpx import ASGITransport, AsyncClient
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.integrations.whatsapp_client import send_whatsapp_text
 from app.main import app
 from app.middleware.rate_limit import auth_rate_limiter
 from app.models.guardian_link import GuardianLink
 from app.models.sos import SOSEvent
 from app.models.user import User
+from app.services.whatsapp_service import (
+    clear_whatsapp_idempotency_cache,
+    normalize_whatsapp_command,
+)
 
 
 class _FakeResult:
@@ -195,6 +200,125 @@ async def test_whatsapp_webhook_verification_signature_and_intents() -> None:
             assert signed_rag.status_code == 200
             assert signed_rag.json()["outcomes"][0]["intent"] == "LEGAL_QUERY"
             assert signed_rag.json()["outcomes"][0]["grounded"] is True
+
+            # Duplicate webhook message ID is ignored idempotently
+            clear_whatsapp_idempotency_cache()
+            dup_body = json.dumps(
+                {
+                    "entry": [
+                        {
+                            "changes": [
+                                {
+                                    "value": {
+                                        "messages": [
+                                            {
+                                                "id": "wamid.dup.test.1",
+                                                "from": "919900112233",
+                                                "type": "text",
+                                                "text": {"body": "  SOS!! "},
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ).encode("utf-8")
+            first_dup = await client.post(
+                "/api/v1/webhooks/whatsapp",
+                content=dup_body,
+                headers={"X-Hub-Signature-256": _sign(dup_body, "test-whatsapp-secret")},
+            )
+            second_dup = await client.post(
+                "/api/v1/webhooks/whatsapp",
+                content=dup_body,
+                headers={"X-Hub-Signature-256": _sign(dup_body, "test-whatsapp-secret")},
+            )
+            assert first_dup.status_code == 200
+            assert first_dup.json()["outcomes"][0]["intent"] == "SOS"
+            assert second_dup.status_code == 200
+            assert second_dup.json()["outcomes"][0]["intent"] == "DUPLICATE_IGNORED"
     finally:
         settings.whatsapp_app_secret = orig_secret
+        clear_whatsapp_idempotency_cache()
         app.dependency_overrides.clear()
+
+
+async def test_whatsapp_command_normalization_and_outbound_failure_states(
+    monkeypatch,
+) -> None:
+    assert normalize_whatsapp_command("  SOS!! ") == "sos"
+    assert normalize_whatsapp_command("I am safe.") == "i am safe"
+    assert normalize_whatsapp_command("मदद!") == "मदद"
+
+    settings = get_settings()
+    orig_token = settings.whatsapp_access_token
+    orig_phone_id = settings.whatsapp_phone_number_id
+
+    try:
+        # 1) Unconfigured state
+        settings.whatsapp_access_token = None
+        settings.whatsapp_phone_number_id = None
+        unconf = await send_whatsapp_text("+919876543210", "Test")
+        assert unconf == {"status": "unconfigured", "sent": False}
+
+        # 2) Consent / 24-hour window error (code 131047) & template error (code 132001)
+        settings.whatsapp_access_token = "fake-token"
+        settings.whatsapp_phone_number_id = "12345"
+
+        import httpx
+
+        class _FakeResponse:
+            def __init__(self, status_code: int, payload: dict[str, object]) -> None:
+                self.status_code = status_code
+                self._payload = payload
+                self.content = json.dumps(payload).encode("utf-8")
+
+            def json(self) -> dict[str, object]:
+                return self._payload
+
+        def _make_client(resp: _FakeResponse):
+            class _FakeClient:
+                def __init__(self, *args, **kwargs) -> None:
+                    pass
+
+                async def __aenter__(self):
+                    return self
+
+                async def __aexit__(self, *args) -> None:
+                    return None
+
+                async def post(self, *args, **kwargs):
+                    return resp
+
+            return _FakeClient
+
+        monkeypatch.setattr(
+            httpx,
+            "AsyncClient",
+            _make_client(_FakeResponse(400, {"error": {"code": 131047}})),
+        )
+        window_err = await send_whatsapp_text("+919876543210", "Test")
+        assert window_err["status"] == "consent_or_window_required"
+        assert window_err["sent"] is False
+
+        monkeypatch.setattr(
+            httpx,
+            "AsyncClient",
+            _make_client(_FakeResponse(400, {"error": {"code": 132001}})),
+        )
+        tpl_err = await send_whatsapp_text("+919876543210", "Test")
+        assert tpl_err["status"] == "template_required"
+        assert tpl_err["sent"] is False
+
+        monkeypatch.setattr(
+            httpx,
+            "AsyncClient",
+            _make_client(_FakeResponse(200, {"messages": [{"id": "wamid.1"}]})),
+        )
+        ok = await send_whatsapp_text("+919876543210", "Test")
+        assert ok == {"status": "sent", "sent": True}
+    finally:
+        settings.whatsapp_access_token = orig_token
+        settings.whatsapp_phone_number_id = orig_phone_id

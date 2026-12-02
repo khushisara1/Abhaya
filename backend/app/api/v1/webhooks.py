@@ -1,6 +1,15 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -32,6 +41,7 @@ async def verify_whatsapp_webhook(
 @router.post("/whatsapp", dependencies=[Depends(webhook_rate_limiter)])
 async def receive_whatsapp_webhook(
     request: Request,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, object]:
     """Verify cryptographic signature and process inbound WhatsApp messages."""
@@ -53,5 +63,5 @@ async def receive_whatsapp_webhook(
             detail="Invalid JSON webhook payload",
         ) from exc
 
-    outcomes = await WhatsAppService(db).handle_webhook_payload(payload)
+    outcomes = await WhatsAppService(db).handle_webhook_payload(payload, background_tasks)
     return {"status": "processed", "outcomes": outcomes}

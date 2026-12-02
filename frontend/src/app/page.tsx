@@ -21,20 +21,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 
-const languages = [
-  "English",
-  "Hindi",
-  "Bengali",
-  "Tamil",
-  "Telugu",
-  "Kannada",
-  "Malayalam",
-  "Marathi",
-  "Gujarati",
-  "Punjabi",
-  "Urdu",
-  "Odia",
-];
+const languages = ["English", "Hindi (हिन्दी)"];
 
 const capabilities = [
   {
@@ -68,8 +55,8 @@ const capabilities = [
     icon: Languages,
     title: "Guidance that speaks your language",
     detail:
-      "Find clear, practical safety and legal guidance in English, Hindi, and regional languages that feel natural to you.",
-    label: "Multilingual",
+      "Find clear, practical safety and legal guidance in English and Hindi, grounded in verified Indian legal sources.",
+    label: "English & Hindi",
     tone: "feature-mark--violet",
     href: "/chatbot",
   },
@@ -174,7 +161,7 @@ export default function HomePage() {
             <span className="intro-divider" aria-hidden="true" />
             <p>Safer routes, not guesswork</p>
             <span className="intro-divider" aria-hidden="true" />
-            <p>Guidance in 12 languages</p>
+            <p>Guidance in English &amp; Hindi</p>
           </div>
         </section>
 
@@ -467,7 +454,8 @@ export default function HomePage() {
                 <Check aria-hidden="true" /> Showing sample guidance in <strong>{selectedLanguage}</strong>
               </p>
               <p className="language-disclaimer">
-                Grounded legal and helpline answers available in English, Hindi, and regional languages via the Legal AI assistant.
+                Grounded legal and helpline answers are currently available in English and Hindi
+                via the Legal AI assistant.
               </p>
             </div>
           </div>
