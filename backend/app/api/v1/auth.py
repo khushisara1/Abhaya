@@ -3,16 +3,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.dependencies import get_current_user
 from app.core.security import revoke_refresh_token
 from app.middleware.rate_limit import auth_rate_limiter
+from app.models.user import User
 from app.schemas.auth import (
     AuthResponse,
     LoginRequest,
     RefreshRequest,
     RegisterRequest,
+    SendEmailVerificationResponse,
     UserSummary,
+    VerifyEmailRequest,
 )
 from app.services.auth_service import AuthService
+from app.services.email_service import (
+    generate_and_store_otp,
+    send_verification_email,
+    verify_otp,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 REFRESH_COOKIE_NAME = "abhaya_refresh_token"
@@ -102,3 +111,62 @@ async def logout(request: Request, response: Response) -> None:
         secure=settings.cookie_secure,
         samesite="none" if settings.cookie_secure else "lax",
     )
+
+
+@router.post(
+    "/email/send-verification",
+    response_model=SendEmailVerificationResponse,
+    dependencies=[Depends(auth_rate_limiter)],
+)
+async def send_email_verification(
+    current_user: User = Depends(get_current_user),
+) -> SendEmailVerificationResponse:
+    """Send a 6-digit OTP to verify the authenticated user's email address."""
+    if current_user.is_email_verified:
+        return SendEmailVerificationResponse(
+            message="Email is already verified.",
+            already_verified=True,
+            delivery_mode="none",
+        )
+
+    code = generate_and_store_otp(current_user.id)
+    mode = await send_verification_email(current_user.email, current_user.full_name, code)
+    settings = get_settings()
+    dev_code = code if (mode == "dev" and settings.app_env != "production") else None
+    message = (
+        "Verification code generated (dev mode)."
+        if mode == "dev"
+        else f"Verification code sent to {current_user.email}."
+    )
+    return SendEmailVerificationResponse(
+        message=message,
+        already_verified=False,
+        delivery_mode=mode,
+        dev_code=dev_code,
+    )
+
+
+@router.post(
+    "/email/verify",
+    response_model=UserSummary,
+    dependencies=[Depends(auth_rate_limiter)],
+)
+async def verify_email_code(
+    payload: VerifyEmailRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserSummary:
+    """Verify the 6-digit OTP and mark the authenticated user's email as verified."""
+    if current_user.is_email_verified:
+        return UserSummary.model_validate(current_user)
+
+    if not verify_otp(current_user.id, payload.code):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification code.",
+        )
+
+    current_user.is_email_verified = True
+    await db.commit()
+    await db.refresh(current_user)
+    return UserSummary.model_validate(current_user)

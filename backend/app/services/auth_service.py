@@ -44,6 +44,7 @@ class AuthService:
             role="user",
             preferred_lang=payload.preferred_lang,
             is_active=True,
+            is_email_verified=False,
         )
         created = await self.repo.create(user)
         access_token = create_access_token(str(created.id), created.role)

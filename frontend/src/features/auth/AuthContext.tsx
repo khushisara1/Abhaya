@@ -17,6 +17,7 @@ interface AuthContextValue {
     preferred_lang: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (nextUser: UserSummary) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -86,8 +87,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const updateUser = useCallback((nextUser: UserSummary) => {
+    setUser(nextUser);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, accessToken, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, accessToken, isLoading, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

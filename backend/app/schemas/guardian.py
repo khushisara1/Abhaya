@@ -1,12 +1,19 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+
+from app.schemas.auth import validate_deliverable_email
 
 
 class GuardianInviteRequest(BaseModel):
-    guardian_email: EmailStr
+    guardian_email: str
     can_view_live_location: bool = True
+
+    @field_validator("guardian_email")
+    @classmethod
+    def _validate_guardian_email(cls, v: str) -> str:
+        return validate_deliverable_email(v)
 
 
 class GuardianPermissionUpdateRequest(BaseModel):

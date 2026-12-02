@@ -6,6 +6,7 @@ export interface UserSummary {
   role: string;
   preferred_lang: string;
   is_active: boolean;
+  is_email_verified: boolean;
   created_at: string;
 }
 

@@ -380,6 +380,29 @@ export function AppHeader() {
           </nav>
         )}
       </header>
+
+      {/* Unverified Email Banner */}
+      {user && !user.is_email_verified && (
+        <div
+          role="status"
+          className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-950"
+        >
+          <div className="page-width flex flex-wrap items-center justify-center gap-2 text-center">
+            <span className="inline-flex items-center rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+              Unverified email
+            </span>
+            <span>
+              Your email ({user.email}) is not verified yet.
+            </span>
+            <Link
+              href="/verify-email"
+              className="inline-flex items-center rounded-md bg-amber-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800 transition-colors"
+            >
+              Verify email
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 }

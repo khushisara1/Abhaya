@@ -416,7 +416,7 @@
 
 .hero-image {
   background-image: url("/images/abhaya-city-walk.webp");
-  background-position: center 48%;
+  background-position: center 20%;
   background-size: cover;
 }
 
@@ -1579,7 +1579,7 @@
   }
 
   .hero-image {
-    background-position: 61% center;
+    background-position: 72% 18%;
   }
 
   .hero::before {

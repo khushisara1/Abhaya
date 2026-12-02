@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
     cookie_secure: bool = False
+    email_check_deliverability: bool = True
+    brevo_api_key: str | None = None
+    resend_api_key: str | None = None
+    email_from: str = "ABHAYA Safety <noreply@abhaya.app>"
     cors_origins: str = "http://localhost:3000"
     osrm_base_url: str = "https://router.project-osrm.org"
     gemini_api_key: str | None = None
