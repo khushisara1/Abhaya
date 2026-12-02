@@ -56,6 +56,7 @@ class SOSEventResponse(BaseModel):
     resolved_at: datetime | None
     user: SOSUserBrief | None = None
     latest_location: SOSLocationResponse | None = None
+    notification_summary: dict[str, object] | None = None
 
 
 class SOSActiveListResponse(BaseModel):

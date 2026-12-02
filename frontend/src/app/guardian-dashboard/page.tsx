@@ -1,25 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
+import { buildSosWebSocketUrl, computeReconnectBackoffMs } from "@/lib/ws";
 import { ApiError, apiRequest } from "@/services/api";
 import type { SOSActiveListResponse, SOSEvent } from "@/types/sos";
-
-const WS_BASE_URL =
-  (process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1").replace(
-    /^http/,
-    "ws"
-  );
 
 export default function GuardianDashboardPage() {
   const { user, accessToken, isLoading: authLoading } = useAuth();
   const [alerts, setAlerts] = useState<SOSEvent[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [wsStatus, setWsStatus] = useState<"idle" | "connected" | "reconnecting">("idle");
+  const socketsRef = useRef<Map<string, WebSocket>>(new Map());
+  const reconnectTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   const loadAlerts = useCallback(async () => {
     if (!accessToken) return;
@@ -40,24 +38,51 @@ export default function GuardianDashboardPage() {
     }
   }, [accessToken, loadAlerts]);
 
-  useEffect(() => {
-    if (!accessToken || alerts.length === 0) return;
+  const alertIdsKey = useMemo(
+    () => alerts.map((alert) => alert.id).sort().join(","),
+    [alerts]
+  );
 
-    const sockets = alerts.map((alert) => {
-      const ws = new WebSocket(`${WS_BASE_URL}/ws/sos/${alert.id}?token=${accessToken}`);
+  useEffect(() => {
+    const activeIds = alertIdsKey ? alertIdsKey.split(",") : [];
+    const sockets = socketsRef.current;
+    const timers = reconnectTimersRef.current;
+
+    if (!accessToken || activeIds.length === 0) {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+      sockets.forEach((ws) => ws.close(1000, "No active alerts"));
+      sockets.clear();
+      setWsStatus("idle");
+      return;
+    }
+
+    let disposed = false;
+
+    const connectAlertSocket = (alertId: string, attempt: number) => {
+      if (disposed || sockets.has(alertId)) return;
+
+      const wsUrl = buildSosWebSocketUrl(alertId, accessToken);
+      const ws = new WebSocket(wsUrl);
+      sockets.set(alertId, ws);
+
+      ws.onopen = () => {
+        if (!disposed) setWsStatus("connected");
+      };
+
       ws.onmessage = (event) => {
         try {
           const msg = JSON.parse(event.data);
           if (msg.type === "location_update") {
             setAlerts((prev) =>
               prev.map((item) =>
-                item.id === alert.id
+                item.id === alertId
                   ? {
                       ...item,
                       battery_level: msg.battery_level ?? item.battery_level,
                       latest_location: {
                         id: Date.now(),
-                        sos_event_id: alert.id,
+                        sos_event_id: alertId,
                         latitude: msg.latitude,
                         longitude: msg.longitude,
                         accuracy_m: msg.accuracy_m ?? null,
@@ -68,20 +93,51 @@ export default function GuardianDashboardPage() {
                   : item
               )
             );
+          } else if (msg.type === "status_update") {
+            setAlerts((prev) =>
+              prev.map((item) =>
+                item.id === alertId
+                  ? { ...item, battery_level: msg.battery_level ?? item.battery_level }
+                  : item
+              )
+            );
           } else if (msg.type === "sos_cancelled") {
-            setAlerts((prev) => prev.filter((item) => item.id !== alert.id));
+            ws.close(1000, "SOS cancelled");
+            setAlerts((prev) => prev.filter((item) => item.id !== alertId));
           }
         } catch {
           // ignore malformed frames
         }
       };
-      return ws;
-    });
+
+      ws.onclose = (closeEvent) => {
+        if (sockets.get(alertId) === ws) {
+          sockets.delete(alertId);
+        }
+        // Do not reconnect on clean close, unmount, or policy violation (1008 unauthorized)
+        if (disposed || closeEvent.code === 1000 || closeEvent.code === 1008) {
+          return;
+        }
+        setWsStatus("reconnecting");
+        const delayMs = computeReconnectBackoffMs(attempt);
+        const timer = setTimeout(() => {
+          timers.delete(alertId);
+          connectAlertSocket(alertId, attempt + 1);
+        }, delayMs);
+        timers.set(alertId, timer);
+      };
+    };
+
+    activeIds.forEach((alertId) => connectAlertSocket(alertId, 0));
 
     return () => {
-      sockets.forEach((ws) => ws.close());
+      disposed = true;
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+      sockets.forEach((ws) => ws.close(1000, "Component unmount"));
+      sockets.clear();
     };
-  }, [accessToken, alerts]);
+  }, [accessToken, alertIdsKey]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -138,13 +194,26 @@ export default function GuardianDashboardPage() {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => void loadAlerts()}
-                className="btn btn-outline min-h-[40px] px-4 text-xs font-semibold"
-              >
-                🔄 Refresh
-              </button>
+              <div className="flex items-center gap-2">
+                {wsStatus !== "idle" && (
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                      wsStatus === "connected"
+                        ? "bg-emerald-100 text-emerald-900"
+                        : "bg-amber-100 text-amber-900"
+                    }`}
+                  >
+                    {wsStatus === "connected" ? "Live stream" : "Reconnecting..."}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void loadAlerts()}
+                  className="btn btn-outline min-h-[40px] px-4 text-xs font-semibold"
+                >
+                  🔄 Refresh
+                </button>
+              </div>
             </div>
 
             {error && (

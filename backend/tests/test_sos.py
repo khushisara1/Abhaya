@@ -2,7 +2,10 @@ import uuid
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
 
+from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
+from pytest import MonkeyPatch
+from starlette.websockets import WebSocketDisconnect
 
 from app.core.database import get_db
 from app.main import app
@@ -10,7 +13,11 @@ from app.middleware.rate_limit import auth_rate_limiter
 from app.models.guardian_link import GuardianLink
 from app.models.sos import SOSEvent, SOSLocation
 from app.models.user import User
-from app.services.notification_service import notification_service
+from app.services.notification_service import (
+    GuardianAlertTarget,
+    NotificationService,
+    notification_service,
+)
 
 
 class _FakeResult:
@@ -261,5 +268,166 @@ async def test_sos_lifecycle_guardian_access_and_cancellation() -> None:
             )
             assert history.status_code == 200
             assert len(history.json()) == 1
+    finally:
+        app.dependency_overrides.clear()
+
+
+async def test_notification_service_states_idempotency_and_missing_location(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    import app.services.notification_service as notif_mod
+
+    # 1) Unconfigured provider never reports sent/dispatched for WhatsApp
+    async def _unconfigured(to_e164: str, body: str) -> dict[str, object]:
+        return {"status": "unconfigured", "sent": False}
+
+    monkeypatch.setattr(notif_mod, "send_whatsapp_text", _unconfigured)
+    svc = NotificationService(max_retries=3)
+    target = GuardianAlertTarget(
+        guardian_user_id=uuid.uuid4(),
+        guardian_email="guardian@example.com",
+        guardian_phone="+919876543210",
+        can_view_live_location=True,
+    )
+    sos_id = uuid.uuid4()
+    res_unconf = await svc.dispatch_sos_alerts(sos_id, "Ananya", [target], "MANUAL")
+    assert res_unconf[0]["whatsapp_status"] == "unconfigured"
+    assert res_unconf[0]["sent"] is False
+    assert res_unconf[0]["status"] == "unconfigured"
+    assert res_unconf[0]["attempts"] == 1
+
+    # 2) Failed provider retries up to max_retries then reports failed
+    fail_calls = 0
+
+    async def _always_fail(to_e164: str, body: str) -> dict[str, object]:
+        nonlocal fail_calls
+        fail_calls += 1
+        return {"status": "failed", "sent": False, "error": "timeout"}
+
+    monkeypatch.setattr(notif_mod, "send_whatsapp_text", _always_fail)
+    res_fail = await svc.dispatch_sos_alerts(uuid.uuid4(), "Ananya", [target], "MANUAL")
+    assert fail_calls == 3
+    assert res_fail[0]["whatsapp_status"] == "failed"
+    assert res_fail[0]["sent"] is False
+    assert res_fail[0]["attempts"] == 3
+
+    # 3) Transient failure then success + idempotency key prevents duplicate sends
+    send_calls = 0
+
+    async def _fail_once_then_send(to_e164: str, body: str) -> dict[str, object]:
+        nonlocal send_calls
+        send_calls += 1
+        if send_calls == 1:
+            return {"status": "failed", "sent": False, "error": "502"}
+        return {"status": "sent", "sent": True}
+
+    monkeypatch.setattr(notif_mod, "send_whatsapp_text", _fail_once_then_send)
+    idem_sos_id = uuid.uuid4()
+    first = await svc.dispatch_sos_alerts(idem_sos_id, "Ananya", [target], "MANUAL")
+    assert first[0]["whatsapp_status"] == "sent"
+    assert first[0]["sent"] is True
+    assert first[0]["attempts"] == 2
+    assert send_calls == 2
+
+    second = await svc.dispatch_sos_alerts(idem_sos_id, "Ananya", [target], "MANUAL")
+    assert second[0]["whatsapp_status"] == "sent"
+    assert second[0]["idempotent_skip"] is True
+    assert send_calls == 2  # No duplicate send!
+
+    # 4) SOS trigger without GPS coordinates (permission denied / unavailable) succeeds cleanly
+    _setup_sos_db()
+    notification_service.reset()
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            reg = await client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "No GPS User",
+                    "email": "nogps@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            token = reg.json()["access_token"]
+            sos = await client.post(
+                "/api/v1/sos",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"trigger_type": "MANUAL", "latitude": None, "longitude": None},
+            )
+            assert sos.status_code == 201
+            body = sos.json()
+            assert body["latest_location"] is None
+            assert body["notification_summary"]["total_guardians"] == 0
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_sos_websocket_updates_and_unauthorized_guardian_rejection() -> None:
+    _setup_sos_db()
+    try:
+        with TestClient(app) as client:
+            u1 = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Protected",
+                    "email": "ws_owner@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            u2 = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Guardian",
+                    "email": "ws_guardian@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            u3 = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Stranger",
+                    "email": "ws_stranger@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            t1 = u1.json()["access_token"]
+            t2 = u2.json()["access_token"]
+            t3 = u3.json()["access_token"]
+
+            inv = client.post(
+                "/api/v1/guardians/invite",
+                headers={"Authorization": f"Bearer {t1}"},
+                json={"guardian_email": "ws_guardian@example.com", "can_view_live_location": True},
+            )
+            client.patch(
+                f"/api/v1/guardians/{inv.json()['id']}/accept",
+                headers={"Authorization": f"Bearer {t2}"},
+            )
+
+            sos = client.post(
+                "/api/v1/sos",
+                headers={"Authorization": f"Bearer {t1}"},
+                json={"trigger_type": "MANUAL", "latitude": 28.61, "longitude": 77.20},
+            )
+            sos_id = sos.json()["id"]
+
+            # Unauthorized user is rejected with WS_1008_POLICY_VIOLATION
+            try:
+                with client.websocket_connect(f"/api/v1/ws/sos/{sos_id}?token={t3}"):
+                    raise AssertionError("Unauthorized user should not stay connected")
+            except WebSocketDisconnect as exc:
+                assert exc.code == 1008
+
+            # Accepted guardian receives multiple location updates on a single connection
+            with client.websocket_connect(f"/api/v1/ws/sos/{sos_id}?token={t2}") as ws:
+                for lat in (28.615, 28.619):
+                    upd = client.post(
+                        f"/api/v1/sos/{sos_id}/locations",
+                        headers={"Authorization": f"Bearer {t1}"},
+                        json={"latitude": lat, "longitude": 77.21, "battery_level": 75},
+                    )
+                    assert upd.status_code == 200
+                    frame = ws.receive_json()
+                    assert frame["type"] == "location_update"
+                    assert frame["latitude"] == lat
     finally:
         app.dependency_overrides.clear()

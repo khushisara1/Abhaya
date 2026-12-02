@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from fastapi import BackgroundTasks, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.models.sos import SOSEvent, SOSLocation
 from app.models.user import User
 from app.repositories.sos_repository import SOSRepository
@@ -65,8 +66,12 @@ class SOSService:
             for link in guardian_links
             if link.guardian_user is not None
         ]
-        if targets:
-            if background_tasks is not None:
+        notification_summary: dict[str, object] | None = None
+        if not targets:
+            notification_summary = notification_service.summarize_results(0, [])
+        else:
+            settings = get_settings()
+            if background_tasks is not None and settings.whatsapp_access_token:
                 background_tasks.add_task(
                     notification_service.dispatch_sos_alerts,
                     created.id,
@@ -74,15 +79,24 @@ class SOSService:
                     targets,
                     created.trigger_type,
                 )
+                notification_summary = {
+                    "total_guardians": len(targets),
+                    "status": "queued",
+                }
             else:
-                await notification_service.dispatch_sos_alerts(
+                records = await notification_service.dispatch_sos_alerts(
                     created.id,
                     current_user.full_name,
                     targets,
                     created.trigger_type,
                 )
+                notification_summary = notification_service.summarize_results(
+                    len(targets), records
+                )
 
-        return self._to_event_response(created, latest_loc)
+        return self._to_event_response(
+            created, latest_loc, notification_summary=notification_summary
+        )
 
     async def get_active_overview(
         self, current_user: User
@@ -212,7 +226,9 @@ class SOSService:
 
     @staticmethod
     def _to_event_response(
-        event: SOSEvent, latest_loc: SOSLocation | None
+        event: SOSEvent,
+        latest_loc: SOSLocation | None,
+        notification_summary: dict[str, object] | None = None,
     ) -> SOSEventResponse:
         return SOSEventResponse(
             id=event.id,
@@ -227,4 +243,5 @@ class SOSService:
             latest_location=(
                 SOSLocationResponse.model_validate(latest_loc) if latest_loc else None
             ),
+            notification_summary=notification_summary,
         )

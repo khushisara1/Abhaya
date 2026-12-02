@@ -15,6 +15,15 @@ export interface SOSUserBrief {
   phone_e164: string | null;
 }
 
+export interface SOSNotificationSummary {
+  total_guardians: number;
+  status?: "queued";
+  whatsapp_sent?: number;
+  whatsapp_failed?: number;
+  whatsapp_unconfigured?: number;
+  whatsapp_skipped_no_phone?: number;
+}
+
 export interface SOSEvent {
   id: string;
   user_id: string;
@@ -26,6 +35,7 @@ export interface SOSEvent {
   resolved_at: string | null;
   user: SOSUserBrief | null;
   latest_location: SOSLocation | null;
+  notification_summary?: SOSNotificationSummary | null;
 }
 
 export interface SOSActiveListResponse {

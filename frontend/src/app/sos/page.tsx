@@ -27,23 +27,54 @@ async function readBatteryLevel(): Promise<number | null> {
   }
 }
 
-function readCurrentPosition(): Promise<{ lat: number; lng: number; accuracy: number } | null> {
+type LocationReadStatus = "ok" | "permission_denied" | "unavailable" | "timeout";
+
+interface LocationReadResult {
+  coords: { lat: number; lng: number; accuracy: number } | null;
+  status: LocationReadStatus;
+}
+
+function readCurrentPosition(): Promise<LocationReadResult> {
   return new Promise((resolve) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      resolve(null);
+      resolve({ coords: null, status: "unavailable" });
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) =>
         resolve({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
+          coords: {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          },
+          status: "ok",
         }),
-      () => resolve(null),
+      (geoErr) => {
+        if (geoErr.code === geoErr.PERMISSION_DENIED) {
+          resolve({ coords: null, status: "permission_denied" });
+        } else if (geoErr.code === geoErr.TIMEOUT) {
+          resolve({ coords: null, status: "timeout" });
+        } else {
+          resolve({ coords: null, status: "unavailable" });
+        }
+      },
       { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 }
     );
   });
+}
+
+function formatLocationWarning(status: LocationReadStatus): string | null {
+  if (status === "permission_denied") {
+    return "Browser location permission was denied. SOS is active without GPS coordinates — enable location access for live tracking.";
+  }
+  if (status === "timeout") {
+    return "GPS fix timed out. SOS is active without initial coordinates; retrying on the next 15s pulse.";
+  }
+  if (status === "unavailable") {
+    return "Geolocation is unavailable in this browser/device. SOS is active without GPS coordinates.";
+  }
+  return null;
 }
 
 export default function SOSPage() {
@@ -56,6 +87,7 @@ export default function SOSPage() {
   const [queuedCount, setQueuedCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deliveryWarning, setDeliveryWarning] = useState<string | null>(null);
 
   const loadSOSData = useCallback(async () => {
     if (!accessToken) return;
@@ -97,8 +129,13 @@ export default function SOSPage() {
   useEffect(() => {
     if (!accessToken || !activeSOS || activeSOS.status !== "ACTIVE") return;
     const interval = window.setInterval(async () => {
-      const [coords, battery] = await Promise.all([readCurrentPosition(), readBatteryLevel()]);
-      if (!coords) return;
+      const [locResult, battery] = await Promise.all([readCurrentPosition(), readBatteryLevel()]);
+      if (!locResult.coords) {
+        const locWarn = formatLocationWarning(locResult.status);
+        if (locWarn) setDeliveryWarning(locWarn);
+        return;
+      }
+      const coords = locResult.coords;
       const payload = {
         latitude: coords.lat,
         longitude: coords.lng,
@@ -138,9 +175,17 @@ export default function SOSPage() {
     if (!accessToken) return;
     setError(null);
     setNotice(null);
+    setDeliveryWarning(null);
     setSubmitting(true);
 
-    const [coords, battery] = await Promise.all([readCurrentPosition(), readBatteryLevel()]);
+    const [locResult, battery] = await Promise.all([readCurrentPosition(), readBatteryLevel()]);
+    const coords = locResult.coords;
+    const warnings: string[] = [];
+    const locWarn = formatLocationWarning(locResult.status);
+    if (locWarn) {
+      warnings.push(locWarn);
+    }
+
     const payload = {
       trigger_type: "MANUAL",
       latitude: coords?.lat ?? null,
@@ -153,6 +198,7 @@ export default function SOSPage() {
     if (!navigator.onLine) {
       const next = enqueueSOSAction({ kind: "CREATE_SOS", payload });
       setQueuedCount(next.length);
+      if (warnings.length > 0) setDeliveryWarning(warnings.join(" "));
       setNotice("You appear offline. SOS has been queued and will sync automatically when online.");
       setSubmitting(false);
       return;
@@ -166,7 +212,21 @@ export default function SOSPage() {
       );
       setActiveSOS(created);
       setNotes("");
-      setNotice("SOS activated. Accepted guardians have been alerted.");
+
+      const summary = created.notification_summary;
+      if (summary) {
+        if (summary.total_guardians === 0) {
+          warnings.push("No accepted guardians are linked to your account yet.");
+        } else if ((summary.whatsapp_failed ?? 0) > 0) {
+          warnings.push("Guardian Dashboard alerted, but WhatsApp delivery failed for one or more guardians.");
+        } else if ((summary.whatsapp_unconfigured ?? 0) > 0) {
+          warnings.push("Guardian Dashboard alerted; WhatsApp alerts are not configured on this server.");
+        }
+      }
+      if (warnings.length > 0) {
+        setDeliveryWarning(warnings.join(" "));
+      }
+      setNotice("SOS activated. Guardian Dashboard has been updated.");
       await loadSOSData();
     } catch (err) {
       const next = enqueueSOSAction({ kind: "CREATE_SOS", payload });
@@ -257,6 +317,14 @@ export default function SOSPage() {
                 </div>
 
                 {error && <div role="alert" className="alert-error mt-4">{error}</div>}
+                {deliveryWarning && (
+                  <div
+                    role="alert"
+                    className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950"
+                  >
+                    {deliveryWarning}
+                  </div>
+                )}
                 {notice && <div role="status" className="alert-success mt-4">{notice}</div>}
 
                 {loading && !activeSOS ? (
