@@ -33,8 +33,8 @@ const FEATURE_ITEMS: FeatureItem[] = [
   },
   {
     href: "/acoustic",
-    label: "Acoustic AI",
-    description: "Real-time distress audio & scream detection",
+    label: "Acoustic AI (Prototype)",
+    description: "Experimental on-device sound-triggered alert prototype",
     icon: AudioLines,
   },
   {
@@ -112,7 +112,7 @@ export function AppHeader() {
       </div>
 
       {/* Main Site Header */}
-      <header className="site-header">
+      <header className="site-header z-[2000] overflow-visible">
         <div className="site-header__inner page-width">
           {/* Brand lockup */}
           <Link
@@ -168,7 +168,7 @@ export function AppHeader() {
                   id="features-dropdown-menu"
                   role="menu"
                   aria-orientation="vertical"
-                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-80 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-80 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-2 shadow-xl z-[2100] animate-in fade-in zoom-in-95 duration-150"
                 >
                   <div className="px-3 py-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                     Safety Features & Tools

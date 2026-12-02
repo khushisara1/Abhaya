@@ -30,7 +30,10 @@ function installMockStorage() {
 }
 
 test("service worker caches app shell and excludes API/auth/token requests", () => {
-  const swPath = path.resolve(process.cwd(), "frontend/public/sw.js");
+  const cwdSwPath = path.resolve(process.cwd(), "public/sw.js");
+  const swPath = fs.existsSync(cwdSwPath)
+    ? cwdSwPath
+    : path.resolve(process.cwd(), "frontend/public/sw.js");
   const swSource = fs.readFileSync(swPath, "utf8");
 
   assert.match(swSource, /SHELL_ASSETS\s*=\s*\[.*"\/".*"\/sos".*\]/);

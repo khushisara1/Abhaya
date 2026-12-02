@@ -122,7 +122,7 @@ export default function SafeMapView({
     <div
       ref={containerRef}
       aria-label="Interactive safety hotspot and route map"
-      className="h-[380px] w-full rounded-xl border border-[var(--color-stone-border)]"
+      className="relative z-0 h-[380px] w-full rounded-xl border border-[var(--color-stone-border)]"
     />
   );
 }
