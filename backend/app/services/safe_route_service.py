@@ -1,6 +1,10 @@
+from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.integrations.routing_client import fetch_walking_routes
+from app.integrations.routing_client import (
+    RoutingProviderUnavailableError,
+    fetch_walking_routes,
+)
 from app.repositories.incident_repository import IncidentRepository, haversine_m
 from app.schemas.incident import (
     PublicHotspotResponse,
@@ -30,13 +34,24 @@ class SafeRouteService:
             radius_m=search_radius,
             limit=200,
         )
-        candidates = await fetch_walking_routes(
-            payload.origin_lat, payload.origin_lng, payload.dest_lat, payload.dest_lng
-        )
+        try:
+            candidates = await fetch_walking_routes(
+                payload.origin_lat, payload.origin_lng, payload.dest_lat, payload.dest_lng
+            )
+        except RoutingProviderUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=str(exc),
+            ) from exc
+
+        verified_total = sum(1 for h in hotspots if h.moderation_status == "VERIFIED")
+        unverified_total = len(hotspots) - verified_total
 
         scored_routes: list[RouteOption] = []
         for idx, route in enumerate(candidates):
             nearby_count = 0
+            verified_nearby = 0
+            unverified_nearby = 0
             risk_sum = 0.0
             for spot in hotspots:
                 min_dist = min(
@@ -45,7 +60,12 @@ class SafeRouteService:
                 )
                 if min_dist <= 350.0:
                     nearby_count += 1
-                    weight = 1.0 if spot.moderation_status == "VERIFIED" else 0.6
+                    is_verified = spot.moderation_status == "VERIFIED"
+                    if is_verified:
+                        verified_nearby += 1
+                    else:
+                        unverified_nearby += 1
+                    weight = 1.0 if is_verified else 0.5
                     risk_sum += spot.severity * weight
 
             if len(hotspots) == 0:
@@ -66,16 +86,22 @@ class SafeRouteService:
                     risk_score=round(risk_sum, 2),
                     risk_level=risk_level,
                     nearby_incidents_count=nearby_count,
+                    verified_incidents_count=verified_nearby,
+                    unverified_incidents_count=unverified_nearby,
                     coordinates=route.coordinates,
                 )
             )
 
         scored_routes.sort(key=lambda r: (r.risk_score, r.duration_s))
         coverage_note = (
-            "Limited or no incident reports exist in this area; absence of reports does not "
-            "guarantee safety."
+            "Limited or no incident reports exist in this area; estimates are incomplete and "
+            "absence of reports never guarantees safety."
             if len(hotspots) == 0
-            else f"Scored using {len(hotspots)} anonymized community/verified incident(s) nearby."
+            else (
+                f"Estimated using {verified_total} verified and {unverified_total} unverified "
+                "(pending moderation) report(s) nearby. Route scores are estimates only and "
+                "never guarantee physical safety."
+            )
         )
 
         return SafeRouteResponse(

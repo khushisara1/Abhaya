@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 from httpx import ASGITransport, AsyncClient
 
 from app.core.database import get_db
-from app.integrations.routing_client import CandidateRoute
+from app.integrations.routing_client import CandidateRoute, RoutingProviderUnavailableError
 from app.main import app
 from app.middleware.rate_limit import auth_rate_limiter
 from app.models.incident import IncidentReport
@@ -197,3 +197,144 @@ def test_pii_redaction() -> None:
     cleaned = redact_pii("Contact me at jane@example.com or +91 9876543210")
     assert "[REDACTED_EMAIL]" in cleaned
     assert "[REDACTED_PHONE]" in cleaned
+
+
+async def test_postgis_query_coordinate_validation_moderation_and_osrm_failure() -> None:
+    session = _setup_geo_db()
+    captured_sql: list[str] = []
+    orig_execute = session.execute
+
+    async def _recording_execute(stmt: object) -> _FakeResult:
+        captured_sql.append(str(stmt))
+        return await orig_execute(stmt)
+
+    session.execute = _recording_execute  # type: ignore[method-assign]
+
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            reg = await client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Map Tester",
+                    "email": "maptester@example.com",
+                    "password": "StrongPassword123!",
+                },
+            )
+            token = reg.json()["access_token"]
+
+            # 1) Out-of-range coordinates rejected with 422
+            bad_nearby = await client.get("/api/v1/incidents/nearby?lat=95&lng=77.2")
+            assert bad_nearby.status_code == 422
+
+            bad_route = await client.post(
+                "/api/v1/routes/safe",
+                json={
+                    "origin_lat": 28.6,
+                    "origin_lng": 185.0,
+                    "dest_lat": 28.62,
+                    "dest_lng": 77.21,
+                },
+            )
+            assert bad_route.status_code == 422
+
+            bad_inc = await client.post(
+                "/api/v1/incidents",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "latitude": -91.0,
+                    "longitude": 77.2,
+                    "category": "poor_lighting",
+                    "severity": 3,
+                },
+            )
+            assert bad_inc.status_code == 422
+
+            # 2) PostGIS ST_DWithin query & moderation breakdown (VERIFIED vs PENDING vs REJECTED)
+            await client.post(
+                "/api/v1/incidents",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "latitude": 28.6140,
+                    "longitude": 77.2091,
+                    "category": "poor_lighting",
+                    "severity": 4,
+                },
+            )
+            session.incidents[0].moderation_status = "VERIFIED"
+            await client.post(
+                "/api/v1/incidents",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "latitude": 28.6141,
+                    "longitude": 77.2092,
+                    "category": "harassment",
+                    "severity": 4,
+                },
+            )
+            # Add a REJECTED report that must be excluded
+            await client.post(
+                "/api/v1/incidents",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "latitude": 28.6142,
+                    "longitude": 77.2093,
+                    "category": "other",
+                    "severity": 5,
+                },
+            )
+            session.incidents[2].moderation_status = "REJECTED"
+
+            with patch(
+                "app.services.safe_route_service.fetch_walking_routes",
+                new=AsyncMock(
+                    return_value=[
+                        CandidateRoute(
+                            provider="osrm",
+                            distance_m=1000.0,
+                            duration_s=800.0,
+                            coordinates=[[28.6139, 77.2090], [28.6200, 77.2150]],
+                        )
+                    ]
+                ),
+            ):
+                scored = await client.post(
+                    "/api/v1/routes/safe",
+                    json={
+                        "origin_lat": 28.6139,
+                        "origin_lng": 77.2090,
+                        "dest_lat": 28.6200,
+                        "dest_lng": 77.2150,
+                    },
+                )
+            assert scored.status_code == 200
+            route = scored.json()["routes"][0]
+            assert route["verified_incidents_count"] == 1
+            assert route["unverified_incidents_count"] == 1
+            assert route["nearby_incidents_count"] == 2
+            # 1 VERIFIED (4 * 1.0) + 1 PENDING (4 * 0.5) = 6.0; REJECTED excluded
+            assert route["risk_score"] == 6.0
+            assert "1 verified and 1 unverified" in scored.json()["data_coverage_note"]
+            assert any("ST_DWithin" in sql for sql in captured_sql)
+
+            # 3) Explicit 503 when OSRM fails/times out (no straight-line fallback)
+            with patch(
+                "app.services.safe_route_service.fetch_walking_routes",
+                new=AsyncMock(
+                    side_effect=RoutingProviderUnavailableError(
+                        "Walking route provider (OSRM) is temporarily unavailable."
+                    )
+                ),
+            ):
+                failed_route = await client.post(
+                    "/api/v1/routes/safe",
+                    json={
+                        "origin_lat": 28.6139,
+                        "origin_lng": 77.2090,
+                        "dest_lat": 28.6200,
+                        "dest_lng": 77.2150,
+                    },
+                )
+            assert failed_route.status_code == 503
+            assert "OSRM" in failed_route.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()

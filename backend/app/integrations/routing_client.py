@@ -4,9 +4,12 @@ from dataclasses import dataclass
 import httpx
 
 from app.core.config import get_settings
-from app.repositories.incident_repository import haversine_m
 
 logger = logging.getLogger(__name__)
+
+
+class RoutingProviderUnavailableError(RuntimeError):
+    """Raised when the external walking route provider (OSRM) fails or times out."""
 
 
 @dataclass
@@ -23,7 +26,7 @@ async def fetch_walking_routes(
     dest_lat: float,
     dest_lng: float,
 ) -> list[CandidateRoute]:
-    """Fetch candidate pedestrian routes from OSRM, with clean fallback on network error."""
+    """Fetch candidate pedestrian routes from OSRM; raise explicitly if unavailable."""
     settings = get_settings()
     url = (
         f"{settings.osrm_base_url.rstrip('/')}/route/v1/foot/"
@@ -57,17 +60,12 @@ async def fetch_walking_routes(
             if parsed:
                 return parsed
     except Exception as exc:
-        logger.warning("OSRM routing unavailable, using fallback corridor: %s", exc)
+        logger.warning("OSRM routing unavailable: %s", exc)
+        raise RoutingProviderUnavailableError(
+            "Walking route provider (OSRM) is temporarily unavailable or timed out. "
+            "Please try again shortly."
+        ) from exc
 
-    # Graceful fallback corridor if OSRM is unreachable
-    dist = haversine_m(origin_lat, origin_lng, dest_lat, dest_lng)
-    mid_lat = (origin_lat + dest_lat) / 2
-    mid_lng = (origin_lng + dest_lng) / 2
-    return [
-        CandidateRoute(
-            provider="fallback-corridor",
-            distance_m=round(dist, 1),
-            duration_s=round(dist / 1.3, 1),
-            coordinates=[[origin_lat, origin_lng], [mid_lat, mid_lng], [dest_lat, dest_lng]],
-        )
-    ]
+    raise RoutingProviderUnavailableError(
+        "No walkable route was returned by the routing provider for these coordinates."
+    )

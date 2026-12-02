@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Query, status
+import math
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -44,6 +46,11 @@ async def get_nearby_hotspots(
     db: AsyncSession = Depends(get_db),
 ) -> list[PublicHotspotResponse]:
     """Return anonymized geospatial risk hotspots near a coordinate."""
+    if not (math.isfinite(lat) and math.isfinite(lng) and math.isfinite(radius_m)):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Latitude, longitude, and radius must be finite numbers.",
+        )
     reports = await IncidentRepository(db).list_nearby_public(
         latitude=lat,
         longitude=lng,

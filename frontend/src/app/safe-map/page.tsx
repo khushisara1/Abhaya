@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/AuthContext";
+import { parseCoordinatePair } from "@/features/safe-map/mapHelpers";
 import type { HotspotMarker, MapRouteLine } from "@/features/safe-map/SafeMapView";
 import { ApiError, apiRequest } from "@/services/api";
 
@@ -27,6 +28,8 @@ interface RouteOption {
   risk_score: number;
   risk_level: string;
   nearby_incidents_count: number;
+  verified_incidents_count?: number;
+  unverified_incidents_count?: number;
   coordinates: [number, number][];
 }
 
@@ -67,22 +70,45 @@ export default function SafeMapPage() {
     }
   }, []);
 
+  const validOrigin = useMemo(
+    () => parseCoordinatePair(originLat, originLng),
+    [originLat, originLng]
+  );
+
+  const mapCenter = useMemo<[number, number]>(
+    () => validOrigin ?? [28.6139, 77.209],
+    [validOrigin]
+  );
+
   useEffect(() => {
-    void loadNearby(Number(originLat), Number(originLng));
-  }, [loadNearby, originLat, originLng]);
+    if (!validOrigin) return;
+    const [lat, lng] = validOrigin;
+    const timer = window.setTimeout(() => {
+      void loadNearby(lat, lng);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [loadNearby, validOrigin]);
 
   async function handlePlanRoute(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const origin = parseCoordinatePair(originLat, originLng);
+    const dest = parseCoordinatePair(destLat, destLng);
+    if (!origin || !dest) {
+      setError("Enter valid finite coordinates (latitude -90..90, longitude -180..180).");
+      return;
+    }
+
     setLoadingRoutes(true);
     try {
       const res = await apiRequest<SafeRouteResponse>("/routes/safe", {
         method: "POST",
         body: JSON.stringify({
-          origin_lat: Number(originLat),
-          origin_lng: Number(originLng),
-          dest_lat: Number(destLat),
-          dest_lng: Number(destLng),
+          origin_lat: origin[0],
+          origin_lng: origin[1],
+          dest_lat: dest[0],
+          dest_lng: dest[1],
         }),
       });
       setRoutes(res.routes);
@@ -92,7 +118,13 @@ export default function SafeMapPage() {
         setSelectedRouteIndex(res.routes[0].route_index);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not calculate safe routes.");
+      setRoutes([]);
+      setCoverageNote(null);
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Walking route provider is currently unavailable. Please try again shortly."
+      );
     } finally {
       setLoadingRoutes(false);
     }
@@ -104,6 +136,11 @@ export default function SafeMapPage() {
       setError("Sign in to submit an unsafe location report.");
       return;
     }
+    const origin = parseCoordinatePair(originLat, originLng);
+    if (!origin) {
+      setError("Enter valid origin coordinates before submitting an incident report.");
+      return;
+    }
     setError(null);
     setNotice(null);
     setSubmittingIncident(true);
@@ -113,8 +150,8 @@ export default function SafeMapPage() {
         {
           method: "POST",
           body: JSON.stringify({
-            latitude: Number(originLat),
-            longitude: Number(originLng),
+            latitude: origin[0],
+            longitude: origin[1],
             category: incCategory,
             severity: incSeverity,
             description: incDescription.trim() || null,
@@ -123,8 +160,10 @@ export default function SafeMapPage() {
         accessToken
       );
       setIncDescription("");
-      setNotice("Incident report submitted (anonymized on public map).");
-      await loadNearby(Number(originLat), Number(originLng));
+      setNotice(
+        "Incident report submitted as Unverified (pending moderation) and anonymized on the public map."
+      );
+      await loadNearby(origin[0], origin[1]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not submit report.");
     } finally {
@@ -241,15 +280,24 @@ export default function SafeMapPage() {
 
           <div className="mt-6 rounded-2xl overflow-hidden border border-[var(--color-stone-border)] shadow-xs">
             <SafeMapView
-              center={[Number(originLat) || 28.6139, Number(originLng) || 77.209]}
+              center={mapCenter}
               hotspots={hotspots}
               routes={mapRoutes}
               selectedRouteIndex={selectedRouteIndex}
             />
           </div>
 
+          <div
+            role="note"
+            className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+          >
+            <strong>Safety Estimate Disclaimer:</strong> Route scores are assistive estimates based
+            on incomplete community reports (including <em>Unverified</em> submissions pending
+            moderation) and never guarantee physical safety.
+          </div>
+
           {coverageNote && (
-            <p className="mt-3 text-xs text-[var(--color-forest-ink-muted)] italic">
+            <p className="mt-2.5 text-xs text-[var(--color-forest-ink-muted)] italic">
               Coverage note: {coverageNote}
             </p>
           )}
@@ -288,7 +336,10 @@ export default function SafeMapPage() {
                       {(route.distance_m / 1000).toFixed(2)} km • ~{Math.round(route.duration_s / 60)} min
                     </p>
                     <p className="mt-1 text-[11px] text-[var(--color-forest-ink-muted)]">
-                      {route.nearby_incidents_count} nearby incident report(s)
+                      {route.nearby_incidents_count} nearby report(s)
+                      {(route.verified_incidents_count !== undefined ||
+                        route.unverified_incidents_count !== undefined) &&
+                        ` (${route.verified_incidents_count ?? 0} verified, ${route.unverified_incidents_count ?? 0} unverified)`}
                     </p>
                   </button>
                 );

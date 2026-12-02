@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import React, { useEffect, useRef } from "react";
+import { buildHotspotPopupElement } from "./mapHelpers";
 
 export interface HotspotMarker {
   id: string;
@@ -42,6 +43,7 @@ export default function SafeMapView({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const prevCenterRef = useRef<[number, number]>(center);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -73,13 +75,23 @@ export default function SafeMapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Only update map viewport when the explicit center coordinates change
   useEffect(() => {
     const map = mapRef.current;
+    if (!map) return;
+    const [prevLat, prevLng] = prevCenterRef.current;
+    if (prevLat !== center[0] || prevLng !== center[1]) {
+      prevCenterRef.current = center;
+      map.setView(center, map.getZoom());
+    }
+  }, [center]);
+
+  // Re-render routes and markers without resetting the user's panned viewport
+  useEffect(() => {
     const group = layerGroupRef.current;
-    if (!map || !group) return;
+    if (!group) return;
 
     group.clearLayers();
-    map.setView(center, map.getZoom());
 
     routes.forEach((route) => {
       const isSelected = route.route_index === selectedRouteIndex;
@@ -92,19 +104,19 @@ export default function SafeMapView({
     });
 
     hotspots.forEach((spot) => {
+      const isVerified = spot.moderation_status.toUpperCase() === "VERIFIED";
       const marker = L.circleMarker([spot.latitude, spot.longitude], {
         radius: 6 + spot.severity * 1.5,
-        color: "#594237",
+        color: isVerified ? "#594237" : "#92400e",
         fillColor: spot.severity >= 4 ? "#c62828" : "#d99a3d",
-        fillOpacity: 0.75,
+        fillOpacity: isVerified ? 0.8 : 0.5,
         weight: 2,
+        dashArray: isVerified ? undefined : "4 3",
       });
-      marker.bindPopup(
-        `<strong>${spot.category.replace("_", " ")}</strong><br/>Severity: ${spot.severity}/5<br/>Status: ${spot.moderation_status}`
-      );
+      marker.bindPopup(buildHotspotPopupElement(spot));
       marker.addTo(group);
     });
-  }, [center, hotspots, routes, selectedRouteIndex]);
+  }, [hotspots, routes, selectedRouteIndex]);
 
   return (
     <div
